@@ -14,16 +14,10 @@ import {
   type PropertyFilter,
 } from "@/components/shared/property-status-filter"
 import { SkeletonText } from "@/components/shared/skeleton-text"
+import { TableFrame, type TableColumn } from "@/components/shared/table-frame"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { authFetch } from "@/lib/auth-fetch"
 import { propertiesHref } from "@/lib/dashboard"
 import { formatShortDate } from "@/lib/format"
@@ -35,50 +29,35 @@ import { setPropertyHiddenAction } from "../_actions/property-actions"
 const PROPERTIES_PAGE_SIZE = 10
 
 /*
-Like the users table: the date, badge and button columns are fixed widths that fit the widest of
-each ("31-12-99", "Unavailable", "Visible", "Unhide") with the cell's padding, so they never clip.
+Like the users table: the date and badge columns are fixed widths that fit the widest of each
+("31-12-99", "Unavailable", "Visible") with the cell's padding, so they never clip; the action
+column fits its heading.
 The property and landlord share what's left, three fifths to the property and two fifths to the
 landlord, by spanning three and two columns.
 */
 const PROPERTY_SPAN = 3
 const LANDLORD_SPAN = 2
 
-const COLUMNS = [
+const COLUMNS: TableColumn[] = [
   { label: "Property", width: undefined, span: PROPERTY_SPAN },
   { label: "Landlord", width: undefined, span: LANDLORD_SPAN },
   { label: "Listed", width: "w-28", span: 1 },
   { label: "Status", width: "w-32", span: 1 },
   { label: "Visibility", width: "w-28", span: 1 },
-  { label: "Action", width: "w-28", span: 1 },
+  { label: "Action", width: "w-24", span: 1 },
 ]
 
 /*
-A bordered card around the table like the users one, at least 52rem wide: the four fixed
-columns' 29rem, then 23rem shared, about 13.8rem for the property and 9.2rem for the landlord. A narrower screen scrolls
+A bordered card around the table like the users one, at least 51rem wide: the four fixed
+columns' 28rem, then 23rem shared, about 13.8rem for the property and 9.2rem for the landlord. A narrower screen scrolls
 sideways, and text too long for its column ends in "…". Every row is as tall as one with a
-button. No header row on screen; screen readers still get the column names.
+button.
 */
 function PropertiesFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-card overflow-hidden rounded-xl border">
-      <Table className="min-w-208 table-fixed [&_td]:h-11 [&_td]:truncate [&_td]:px-4">
-        <colgroup>
-          {COLUMNS.map(({ label, width, span }) => (
-            <col key={label} span={span} className={width} />
-          ))}
-        </colgroup>
-        <TableHeader className="sr-only">
-          <TableRow>
-            {COLUMNS.map(({ label, span }) => (
-              <TableHead key={label} colSpan={span}>
-                {label}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>{children}</TableBody>
-      </Table>
-    </div>
+    <TableFrame columns={COLUMNS} className="min-w-204 [&_td]:h-11">
+      {children}
+    </TableFrame>
   )
 }
 
@@ -125,7 +104,7 @@ export function AdminPropertiesSkeleton() {
               <div className="skeleton h-5 w-14 rounded-4xl" />
             </TableCell>
             <TableCell>
-              <div className="skeleton h-7 w-14 rounded-lg" />
+              <div className="skeleton size-6 rounded-md" />
             </TableCell>
           </TableRow>
         ))}
@@ -227,6 +206,7 @@ export async function AdminProperties({ page, filter, search }: AdminPropertiesP
                 action={setPropertyHiddenAction.bind(null, property.id)}
                 noun="property"
                 description="Tenants can't find, request or pay for it until it's unhidden."
+                icon
               />
             </TableCell>
           </TableRow>

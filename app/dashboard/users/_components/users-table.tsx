@@ -5,15 +5,9 @@ import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { Pagination, PaginationSkeleton } from "@/components/shared/pagination"
 import { SkeletonText } from "@/components/shared/skeleton-text"
+import { TableFrame, type TableColumn } from "@/components/shared/table-frame"
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { authFetch } from "@/lib/auth-fetch"
 import { formatShortDate } from "@/lib/format"
 import type { User } from "@/lib/types"
@@ -32,8 +26,8 @@ import {
 const USERS_PAGE_SIZE = 10
 
 /*
-The date, badge and button columns are fixed widths that fit the widest of each ("31-12-99",
-"Landlord", "Banned", "Unban") with the cell's padding, so they never clip.
+The date and badge columns are fixed widths that fit the widest of each ("31-12-99", "Landlord",
+"Banned") with the cell's padding, so they never clip; the action column fits its heading.
 The name and email share what's left, three sevenths to the name and four sevenths to the
 email: they span three and four columns, and a fixed-layout table splits what's left equally
 between the columns without a width (calc() widths, e.g. three sevenths of what's left, are
@@ -42,44 +36,27 @@ ignored there).
 const NAME_SPAN = 3
 const EMAIL_SPAN = 4
 
-const COLUMNS = [
+const COLUMNS: TableColumn[] = [
   { label: "Name", width: undefined, span: NAME_SPAN },
   { label: "Email", width: undefined, span: EMAIL_SPAN },
   { label: "Joined", width: "w-28", span: 1 },
   { label: "Role", width: "w-28", span: 1 },
   { label: "Status", width: "w-28", span: 1 },
-  { label: "Action", width: "w-28", span: 1 },
+  { label: "Action", width: "w-24", span: 1 },
 ]
 
 /*
 A bordered card around the table like the payments one: columns keep their widths (table-fixed)
-down to 49rem: the four fixed columns' 28rem, 12rem for the email, room for a typical
+down to 48rem: the four fixed columns' 27rem, 12rem for the email, room for a typical
 20-character address, and 9rem for the name. A narrower screen scrolls sideways, and text too long for
 its column ends in "…".
-Every row is as tall as one with a button, so rows without one (admins) don't look squashed. No
-header row on screen; screen readers still get the column names.
+Every row is as tall as one with a button, so rows without one (admins) don't look squashed.
 */
 function UsersFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-card overflow-hidden rounded-xl border">
-      <Table className="min-w-196 table-fixed [&_td]:h-11 [&_td]:truncate [&_td]:px-4">
-        <colgroup>
-          {COLUMNS.map(({ label, width, span }) => (
-            <col key={label} span={span} className={width} />
-          ))}
-        </colgroup>
-        <TableHeader className="sr-only">
-          <TableRow>
-            {COLUMNS.map(({ label, span }) => (
-              <TableHead key={label} colSpan={span}>
-                {label}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>{children}</TableBody>
-      </Table>
-    </div>
+    <TableFrame columns={COLUMNS} className="min-w-192 [&_td]:h-11">
+      {children}
+    </TableFrame>
   )
 }
 
@@ -105,7 +82,7 @@ export function UsersTableSkeleton() {
               <div className="skeleton h-5 w-14 rounded-4xl" />
             </TableCell>
             <TableCell>
-              <div className="skeleton h-7 w-14 rounded-lg" />
+              <div className="skeleton size-6 rounded-md" />
             </TableCell>
           </TableRow>
         ))}

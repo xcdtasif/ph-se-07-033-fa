@@ -5,15 +5,9 @@ import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { Pagination, PaginationSkeleton } from "@/components/shared/pagination"
 import { SkeletonText } from "@/components/shared/skeleton-text"
+import { TableFrame, type TableColumn } from "@/components/shared/table-frame"
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { authFetch } from "@/lib/auth-fetch"
 import { requestsHref } from "@/lib/dashboard"
 import { formatAmount, formatShortDateTime } from "@/lib/format"
@@ -29,44 +23,29 @@ const TYPES: Record<PaymentType, string> = {
 
 /*
 Like the users table: every column but the property is a fixed width that fits the widest of
-each ("31-12-99 23:59", "9,99,999.99", "BDT", "Deposit", "Completed") with the cell's padding,
-so it never clips; the property takes what's left.
+each ("31-12-99 23:59", "9,99,999.99", "Currency", "Deposit", "Completed") with the cell's
+padding, so it never clips; the property takes what's left.
 */
-const COLUMNS = [
+const COLUMNS: TableColumn[] = [
   { label: "Date", width: "w-40" },
   { label: "Property", width: undefined },
-  { label: "Amount", width: "w-32" },
-  { label: "Currency", width: "w-20" },
+  { label: "Amount", width: "w-32", align: "right" },
+  { label: "Currency", width: "w-26" },
   { label: "Type", width: "w-24" },
   { label: "Status", width: "w-32" },
 ]
 
 /*
 A bordered card around the table, with more room at the row ends than the default cells.
-The columns keep their widths (table-fixed) down to 50rem: the fixed columns' 37rem and 13rem for
-the property. A narrower screen scrolls the table sideways (see Table). Nothing wraps: text too
-long for its column ends in "…". No header row on screen; screen readers still get the
-column names.
+The columns keep their widths (table-fixed) down to 50.5rem: the fixed columns' 37.5rem and 13rem
+for the property. A narrower screen scrolls the table sideways (see Table). Nothing wraps: text
+too long for its column ends in "…".
 */
 function PaymentsFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-card overflow-hidden rounded-xl border">
-      <Table className="min-w-200 table-fixed [&_td]:truncate [&_td]:px-4">
-        <colgroup>
-          {COLUMNS.map(({ label, width }) => (
-            <col key={label} className={width} />
-          ))}
-        </colgroup>
-        <TableHeader className="sr-only">
-          <TableRow>
-            {COLUMNS.map(({ label }) => (
-              <TableHead key={label}>{label}</TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>{children}</TableBody>
-      </Table>
-    </div>
+    <TableFrame columns={COLUMNS} className="min-w-202">
+      {children}
+    </TableFrame>
   )
 }
 

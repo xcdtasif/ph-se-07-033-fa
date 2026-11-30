@@ -1,5 +1,6 @@
 "use client"
 
+import { ShieldBan, ShieldCheck } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -25,8 +26,9 @@ type BanButtonProps = {
 }
 
 /*
-Unbanning happens at once. Banning asks first, since it logs the user out at once and, for a
-landlord, hides their properties from tenants.
+A table row's icon button, named by its `aria-label` and `title`. Unbanning happens at once.
+Banning asks first, since it logs the user out at once and, for a landlord, hides their
+properties from tenants.
 */
 export function BanButton({ userId, role, isBanned }: BanButtonProps) {
   const [open, setOpen] = useState(false)
@@ -38,8 +40,15 @@ export function BanButton({ userId, role, isBanned }: BanButtonProps) {
   if (isBanned) {
     return (
       <form action={formAction}>
-        <Button type="submit" variant="outline" size="sm" className="text-sm" disabled={pending}>
-          {pending ? "Saving…" : "Unban"}
+        <Button
+          type="submit"
+          variant="outline"
+          size="icon-xs"
+          aria-label="Unban"
+          title="Unban"
+          disabled={pending}
+        >
+          <ShieldCheck aria-hidden="true" />
         </Button>
       </form>
     )
@@ -47,8 +56,18 @@ export function BanButton({ userId, role, isBanned }: BanButtonProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" className="text-sm" />}>
-        Ban
+      <DialogTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon-xs"
+            aria-label="Ban"
+            title="Ban"
+            className="text-destructive hover:text-destructive"
+          />
+        }
+      >
+        <ShieldBan aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
