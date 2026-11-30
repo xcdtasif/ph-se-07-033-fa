@@ -1,99 +1,72 @@
 "use client"
 
+import { blurThenChange, submitWith, useAppForm } from "@/components/form/app-form"
 import { Button } from "@/components/ui/button"
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-  FieldTitle,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { FieldGroup } from "@/components/ui/field"
 
 import { signupAction } from "../_actions/auth-actions"
-import { useAuthForm } from "./use-auth-form"
+import { signupSchema } from "../_schemas/auth-schemas"
+import { useAuthSubmit } from "./use-auth-submit"
 
 const ROLES = [
-  { value: "TENANT", title: "Tenant" },
-  { value: "LANDLORD", title: "Landlord" },
+  { value: "TENANT", label: "Tenant" },
+  { value: "LANDLORD", label: "Landlord" },
 ]
 
-const toErrors = (messages?: string[]) => messages?.map((message) => ({ message }))
-
 export function SignupForm() {
-  const [state, formAction, pending, formProps] = useAuthForm(signupAction)
-  const errors = state.fieldErrors
+  const server = useAuthSubmit(signupAction)
+
+  const form = useAppForm({
+    defaultValues: { name: "", email: "", password: "", role: "TENANT" },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: signupSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: ({ value }) => server.submit(value),
+  })
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
-        <Field data-invalid={Boolean(errors?.name)}>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
-          <Input
-            id="name"
-            name="name"
-            autoComplete="name"
-            defaultValue={state.values?.name}
-            aria-invalid={Boolean(errors?.name)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.name)} />
-        </Field>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField label="Name" autoComplete="name" serverErrors={server.errors?.name} />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.email)}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            defaultValue={state.values?.email}
-            aria-invalid={Boolean(errors?.email)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.email)} />
-        </Field>
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label="Email"
+              type="email"
+              autoComplete="email"
+              serverErrors={server.errors?.email}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.password)}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={Boolean(errors?.password)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.password)} />
-        </Field>
+        <form.AppField name="password">
+          {(field) => (
+            <field.TextField
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              serverErrors={server.errors?.password}
+            />
+          )}
+        </form.AppField>
 
-        <FieldSet>
-          <FieldLegend variant="label">Role</FieldLegend>
-          <RadioGroup
-            name="role"
-            className="grid-cols-2"
-            defaultValue={state.values?.role || "TENANT"}
-          >
-            {ROLES.map((role) => (
-              <FieldLabel key={role.value} htmlFor={`role-${role.value}`}>
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldTitle>{role.title}</FieldTitle>
-                  </FieldContent>
-                  <RadioGroupItem id={`role-${role.value}`} value={role.value} />
-                </Field>
-              </FieldLabel>
-            ))}
-          </RadioGroup>
-          <FieldError errors={toErrors(errors?.role)} />
-        </FieldSet>
+        <form.AppField name="role">
+          {(field) => (
+            <field.RadioCardsField
+              label="Role"
+              options={ROLES}
+              serverErrors={server.errors?.role}
+            />
+          )}
+        </form.AppField>
 
-        <Button type="submit" disabled={pending}>
-          {pending ? "Signing up…" : "Sign up"}
+        <Button type="submit" disabled={server.pending}>
+          {server.pending ? "Signing up…" : "Sign up"}
         </Button>
       </FieldGroup>
     </form>

@@ -48,7 +48,7 @@ an error page, and there's a light and dark theme.
 | Styling       | Tailwind CSS 4, shadcn/ui on Base UI, lucide icons, next-themes             |
 | Data          | Server Components with `fetch`, Server Actions for writes, `use cache` tags |
 | Auth          | JWT in `httpOnly` cookies, route protection in `proxy.ts`                   |
-| Validation    | Zod, shared by forms and Server Actions                                     |
+| Forms         | TanStack Form with Zod, checked in the browser, then by the Server Action   |
 | Payments      | Stripe Checkout, created by the backend                                     |
 | Uploads       | UploadThing, through the backend's route                                    |
 | Notifications | Sonner toasts                                                               |
@@ -123,10 +123,11 @@ app/
   profile/           Profile page
   error.tsx, not-found.tsx, global-error.tsx
 components/
+  form/              TanStack Form fields: text, textarea, select, radio cards
   shared/            Navbar, footer, cards, pagination and other app components
   ui/                shadcn/ui components
 lib/                 API calls, auth cookies, types, formatting and shared schemas
-hooks/               useFormAction, which runs a Server Action from a form
+hooks/               useServerSubmit, which sends a form's values to its Server Action
 proxy.ts             Route protection and role rewrites
 ```
 

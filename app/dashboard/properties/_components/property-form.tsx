@@ -1,30 +1,28 @@
 "use client"
 
+import { useStore } from "@tanstack/react-form"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, type ComponentProps } from "react"
-import { z } from "zod"
+import { useState } from "react"
+import { toast } from "sonner"
 
+import {
+  blurThenChange,
+  submitWith,
+  useAppForm,
+  useChange,
+  useFieldContext,
+  useShownErrors,
+} from "@/components/form/app-form"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
-  Field,
   FieldDescription,
   FieldError,
   FieldGroup,
-  FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { useFormAction } from "@/hooks/use-form-action"
+import { useServerSubmit } from "@/hooks/use-server-submit"
 import { toAmountDigits } from "@/lib/amount"
 import { NO_AUTOFILL, type FormState } from "@/lib/form"
 import type { Category, Property } from "@/lib/types"
@@ -32,13 +30,10 @@ import { uploadFiles } from "@/lib/uploadthing"
 
 import {
   DESCRIPTION_MAX_LENGTH,
-  propertySchema,
+  propertyFormSchema,
   type PropertyField,
-  type PropertyValues,
 } from "../_schemas/property-schema"
 import { PhotoPicker, type Photo } from "./photo-picker"
-
-const toErrors = (messages?: string[]) => messages?.map((message) => ({ message }))
 
 type PropertyFormProps = {
   categories: Category[]
@@ -48,173 +43,178 @@ type PropertyFormProps = {
   submitLabel: string
 }
 
+// Uploads the picked files and gives the photos with each file replaced by its uploaded URL
+const uploadPhotos = async (photos: Photo[]) => {
+  const files = photos.flatMap(({ file }) => (file ? [file] : []))
+
+  if (files.length === 0) {
+    return photos
+  }
+
+  const uploaded = await uploadFiles("propertyImage", { files })
+  const urls = new Map(uploaded.map((result, index) => [files[index], result.ufsUrl]))
+
+  return photos.map((photo) => {
+    const url = photo.file && urls.get(photo.file)
+
+    if (!url) return photo
+
+    URL.revokeObjectURL(photo.url)
+
+    return { url }
+  })
+}
+
 /*
-Every field of a property, photos last. On submit it checks the fields here first, so nothing
-uploads for a form the backend would reject, then uploads the new photos, then saves. Uploaded
-photos replace their previews, so a retry after a failed save doesn't upload them again.
+The Images field: the photo picker, a legend rather than a label so only the Add image box opens
+the file picker. Adding, removing or reordering a photo counts as leaving the field
+*/
+function ImagesField({ serverErrors }: { serverErrors?: string[] }) {
+  const field = useFieldContext<Photo[]>()
+  const change = useChange<Photo[]>({ leave: true })
+  const errors = useShownErrors(serverErrors)
+
+  return (
+    <FieldSet data-invalid={Boolean(errors)} className="gap-2">
+      <FieldLegend variant="label">Images</FieldLegend>
+      <FieldDescription>Max 2 MB, 3:2, WebP/PNG/JPG</FieldDescription>
+      <PhotoPicker
+        photos={field.state.value}
+        // Applied to the field's latest photos, as a pick may finish after another change
+        onChange={(update) => change(update(field.form.getFieldValue(field.name) as Photo[]))}
+        invalid={Boolean(errors)}
+      />
+      <FieldError errors={errors} />
+    </FieldSet>
+  )
+}
+
+/*
+Every field of a property, photos last. The form checks every field here first, with the
+action's rules, so nothing uploads for a form the backend would reject; then it uploads the new
+photos, then saves. Uploaded photos replace their previews, so a retry after a failed save
+doesn't upload them again.
 */
 export function PropertyForm({ categories, property, action, submitLabel }: PropertyFormProps) {
   const router = useRouter()
-  const [categoryId, setCategoryId] = useState<string | null>(property?.categoryId ?? null)
-  const [photos, setPhotos] = useState<Photo[]>(
-    () => property?.images.map((url) => ({ url })) ?? [],
-  )
+  const server = useServerSubmit(action, () => router.push("/dashboard/properties"))
   const [uploading, setUploading] = useState(false)
 
-  const save = async (formData: FormData): Promise<FormState<PropertyField>> => {
-    const values: PropertyValues = Object.fromEntries(
-      (["categoryId", "name", "description", "location", "rent", "deposit"] as const).map(
-        (field) => [field, String(formData.get(field) ?? "")],
-      ),
-    )
-    const parsed = propertySchema.safeParse({ ...values, images: photos.map(({ url }) => url) })
+  const form = useAppForm({
+    defaultValues: {
+      name: property?.name ?? "",
+      categoryId: property?.categoryId ?? "",
+      location: property?.location ?? "",
+      rent: toAmountDigits(property?.rent ?? ""),
+      deposit: toAmountDigits(property?.deposit ?? ""),
+      description: property?.description ?? "",
+      images: property?.images.map((url): Photo => ({ url })) ?? [],
+    },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: propertyFormSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: async ({ value: { images, ...fields } }) => {
+      let photos = images
 
-    if (!parsed.success) {
-      return {
-        success: false,
-        message: "Please fix the highlighted fields",
-        fieldErrors: z.flattenError(parsed.error).fieldErrors,
-        values,
-      }
-    }
-
-    let saved = photos
-    const files = photos.flatMap(({ file }) => (file ? [file] : []))
-
-    if (files.length > 0) {
       setUploading(true)
 
       try {
-        const uploaded = await uploadFiles("propertyImage", { files })
-        const urls = new Map(uploaded.map((result, index) => [files[index], result.ufsUrl]))
-
-        saved = photos.map((photo) => {
-          const url = photo.file && urls.get(photo.file)
-
-          if (!url) return photo
-
-          URL.revokeObjectURL(photo.url)
-
-          return { url }
-        })
-        setPhotos(saved)
+        photos = await uploadPhotos(images)
+        form.setFieldValue("images", photos, { dontUpdateMeta: true })
       } catch {
-        return { success: false, message: "Couldn't upload the images, please try again", values }
+        toast.error("Couldn't upload the images, please try again")
+
+        return
       } finally {
         setUploading(false)
       }
-    }
 
-    formData.delete("images")
-    for (const { url } of saved) {
-      formData.append("images", url)
-    }
+      await server.submit({ ...fields, images: photos.map(({ url }) => url) })
+    },
+  })
 
-    return action(formData)
-  }
-
-  const [state, formAction, pending, formProps, clearFieldError] = useFormAction(save, () =>
-    router.push("/dashboard/properties"),
-  )
-  const errors = state.fieldErrors
-  const values = state.values ?? {}
-
-  const textField = (
-    field: "name" | "location" | "rent" | "deposit",
-    label: string,
-    props: ComponentProps<typeof Input> = {},
-  ) => (
-    <Field data-invalid={Boolean(errors?.[field])}>
-      <FieldLabel htmlFor={field}>{label}</FieldLabel>
-      <Input
-        id={field}
-        name={field}
-        defaultValue={values[field] ?? property?.[field] ?? ""}
-        aria-invalid={Boolean(errors?.[field])}
-        required
-        {...NO_AUTOFILL}
-        {...props}
-      />
-      <FieldError errors={toErrors(errors?.[field])} />
-    </Field>
-  )
-
-  // Digits only, whole taka and at most 9,99,999, like the rent filter
-  const amountField = (field: "rent" | "deposit", label: string, placeholder: string) =>
-    textField(field, label, {
-      inputMode: "numeric",
-      placeholder,
-      defaultValue: values[field] ?? toAmountDigits(property?.[field] ?? ""),
-      onChange: (event) => {
-        event.currentTarget.value = toAmountDigits(event.currentTarget.value)
-      },
-    })
+  const submitting = useStore(form.store, (state) => state.isSubmitting)
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
-        {textField("name", "Name", { placeholder: "Sunny 2-bed apartment in Dhanmondi" })}
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label="Name"
+              placeholder="Sunny 2-bed apartment in Dhanmondi"
+              serverErrors={server.errors?.name}
+              {...NO_AUTOFILL}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.categoryId)}>
-          <FieldLabel htmlFor="categoryId">Category</FieldLabel>
-          <Select
-            id="categoryId"
-            name="categoryId"
-            items={categories.map(({ id, name }) => ({ value: id, label: name }))}
-            value={categoryId}
-            onValueChange={(value) => {
-              setCategoryId(value)
-              clearFieldError("categoryId")
-            }}
-          >
-            <SelectTrigger className="w-full" aria-invalid={Boolean(errors?.categoryId)}>
-              <SelectValue placeholder="Choose a category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map(({ id, name }) => (
-                <SelectItem key={id} value={id}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FieldError errors={toErrors(errors?.categoryId)} />
-        </Field>
-        {textField("location", "Location", { placeholder: "Dhanmondi, Dhaka" })}
-        {amountField("rent", "Rent (BDT)", "28000")}
-        {amountField("deposit", "Deposit (BDT)", "56000")}
+        <form.AppField name="categoryId">
+          {(field) => (
+            <field.SelectField
+              label="Category"
+              placeholder="Choose a category"
+              options={categories.map(({ id, name }) => ({ value: id, label: name }))}
+              serverErrors={server.errors?.categoryId}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.description)}>
-          <FieldLabel htmlFor="description">Description</FieldLabel>
-          <Textarea
-            id="description"
-            name="description"
-            rows={5}
-            maxLength={DESCRIPTION_MAX_LENGTH}
-            placeholder="Describe the rooms, the building and what's nearby."
-            // The labels' size; the textarea is larger on small screens otherwise
-            className="text-sm"
-            defaultValue={values.description ?? property?.description ?? ""}
-            aria-invalid={Boolean(errors?.description)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.description)} />
-        </Field>
+        <form.AppField name="location">
+          {(field) => (
+            <field.TextField
+              label="Location"
+              placeholder="Dhanmondi, Dhaka"
+              serverErrors={server.errors?.location}
+              {...NO_AUTOFILL}
+            />
+          )}
+        </form.AppField>
 
-        {/* A legend, not a label, so only the Add image box opens the file picker */}
-        <FieldSet data-invalid={Boolean(errors?.images)} className="gap-2">
-          <FieldLegend variant="label">Images</FieldLegend>
-          <FieldDescription>Max 2 MB, 3:2, WebP/PNG/JPG</FieldDescription>
-          <PhotoPicker
-            photos={photos}
-            onChange={(update) => {
-              setPhotos(update)
-              clearFieldError("images")
-            }}
-            invalid={Boolean(errors?.images)}
-          />
-          <FieldError errors={toErrors(errors?.images)} />
-        </FieldSet>
+        {/* Digits only, whole taka and at most 9,99,999, like the rent filter */}
+        <form.AppField name="rent">
+          {(field) => (
+            <field.TextField
+              label="Rent (BDT)"
+              inputMode="numeric"
+              placeholder="28000"
+              format={toAmountDigits}
+              serverErrors={server.errors?.rent}
+              {...NO_AUTOFILL}
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField name="deposit">
+          {(field) => (
+            <field.TextField
+              label="Deposit (BDT)"
+              inputMode="numeric"
+              placeholder="56000"
+              format={toAmountDigits}
+              serverErrors={server.errors?.deposit}
+              {...NO_AUTOFILL}
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField name="description">
+          {(field) => (
+            <field.TextareaField
+              label="Description"
+              rows={5}
+              maxLength={DESCRIPTION_MAX_LENGTH}
+              placeholder="Describe the rooms, the building and what's nearby."
+              // The labels' size; the textarea is larger on small screens otherwise
+              className="text-sm"
+              serverErrors={server.errors?.description}
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField name="images">
+          {() => <ImagesField serverErrors={server.errors?.images} />}
+        </form.AppField>
 
         <div className="flex justify-center gap-2">
           <Link
@@ -223,8 +223,8 @@ export function PropertyForm({ categories, property, action, submitLabel }: Prop
           >
             Cancel
           </Link>
-          <Button type="submit" size="sm" disabled={pending} className="text-sm">
-            {uploading ? "Uploading images…" : pending ? "Saving…" : submitLabel}
+          <Button type="submit" size="sm" disabled={submitting} className="text-sm">
+            {uploading ? "Uploading images…" : submitting ? "Saving…" : submitLabel}
           </Button>
         </div>
       </FieldGroup>

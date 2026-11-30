@@ -1,50 +1,51 @@
 "use client"
 
+import { blurThenChange, submitWith, useAppForm } from "@/components/form/app-form"
 import { Button } from "@/components/ui/button"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { FieldGroup } from "@/components/ui/field"
 
 import { loginAction } from "../_actions/auth-actions"
-import { useAuthForm } from "./use-auth-form"
-
-const toErrors = (messages?: string[]) => messages?.map((message) => ({ message }))
+import { loginSchema } from "../_schemas/auth-schemas"
+import { useAuthSubmit } from "./use-auth-submit"
 
 export function LoginForm() {
-  const [state, formAction, pending, formProps] = useAuthForm(loginAction)
-  const errors = state.fieldErrors
+  const server = useAuthSubmit(loginAction)
+
+  const form = useAppForm({
+    defaultValues: { email: "", password: "" },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: loginSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: ({ value }) => server.submit(value),
+  })
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
-        <Field data-invalid={Boolean(errors?.email)}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            defaultValue={state.values?.email}
-            aria-invalid={Boolean(errors?.email)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.email)} />
-        </Field>
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label="Email"
+              type="email"
+              autoComplete="email"
+              serverErrors={server.errors?.email}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.password)}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            aria-invalid={Boolean(errors?.password)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.password)} />
-        </Field>
+        <form.AppField name="password">
+          {(field) => (
+            <field.TextField
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              serverErrors={server.errors?.password}
+            />
+          )}
+        </form.AppField>
 
-        <Button type="submit" disabled={pending}>
-          {pending ? "Logging in…" : "Log in"}
+        <Button type="submit" disabled={server.pending}>
+          {server.pending ? "Logging in…" : "Log in"}
         </Button>
       </FieldGroup>
     </form>

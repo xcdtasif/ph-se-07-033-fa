@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import { submitWith } from "@/components/form/app-form"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -12,16 +13,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { useFormAction } from "@/hooks/use-form-action"
 import type { Category } from "@/lib/types"
 
 import { renameCategoryAction } from "../_actions/category-actions"
-import { CategoryNameField } from "./category-name-field"
+import { CategoryNameField, useCategoryForm } from "./category-name-field"
 
 // A row's Rename: the name in a field, saved on submit
 export function RenameCategoryDialog({ category }: { category: Category }) {
   const [open, setOpen] = useState(false)
-  const [state, formAction, pending, formProps] = useFormAction(
+  const { form, server } = useCategoryForm(
+    category.name,
     (formData: FormData) => renameCategoryAction(category.id, formData),
     () => setOpen(false),
   )
@@ -32,21 +33,21 @@ export function RenameCategoryDialog({ category }: { category: Category }) {
         Rename
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
-        <form action={formAction} {...formProps} noValidate className="grid grid-cols-1 gap-4">
+        <form noValidate onSubmit={submitWith(form)} className="grid grid-cols-1 gap-4">
           <DialogHeader>
             <DialogTitle>Rename this category</DialogTitle>
           </DialogHeader>
           <CategoryNameField
+            form={form}
             id={`category-name-${category.id}`}
-            defaultValue={state.values?.name ?? category.name}
-            errors={state.fieldErrors?.name}
+            errors={server.errors?.name}
             // Centred like the dialog's label, as the request and review dialogs' text
             inputClassName="text-center"
           />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save changes"}
+            <Button type="submit" disabled={server.pending}>
+              {server.pending ? "Saving…" : "Save changes"}
             </Button>
           </DialogFooter>
         </form>

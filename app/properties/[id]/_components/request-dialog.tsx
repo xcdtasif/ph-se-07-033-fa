@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 
+import { blurThenChange, submitWith, useAppForm } from "@/components/form/app-form"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -11,14 +12,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Textarea } from "@/components/ui/textarea"
-import { useFormAction } from "@/hooks/use-form-action"
+import { useServerSubmit } from "@/hooks/use-server-submit"
 
 import { createRequestAction } from "../_actions/request-actions"
-import { MESSAGE_MAX_LENGTH } from "../_schemas/request-schema"
-
-const toErrors = (messages?: string[]) => messages?.map((message) => ({ message }))
+import { MESSAGE_MAX_LENGTH, requestSchema } from "../_schemas/request-schema"
 
 type RequestDialogProps = {
   propertyId: string
@@ -28,11 +25,21 @@ type RequestDialogProps = {
 export function RequestDialog({ propertyId, propertyName }: RequestDialogProps) {
   const [open, setOpen] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
-  const [state, formAction, pending, formProps] = useFormAction(
+  const server = useServerSubmit(
     (formData: FormData) => createRequestAction(propertyId, formData),
-    () => setOpen(false),
+    () => {
+      setOpen(false)
+      form.reset()
+    },
   )
-  const errors = state.fieldErrors
+
+  const form = useAppForm({
+    defaultValues: { message: "" },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: requestSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: ({ value }) => server.submit(value),
+  })
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -41,29 +48,26 @@ export function RequestDialog({ propertyId, propertyName }: RequestDialogProps) 
       </DialogTrigger>
       {/* Focuses the dialog itself, not the first field, so the placeholder shows until a click */}
       <DialogContent ref={popupRef} initialFocus={popupRef} className="grid-cols-1 sm:max-w-md">
-        <form action={formAction} {...formProps} noValidate className="grid grid-cols-1 gap-4">
+        <form noValidate onSubmit={submitWith(form)} className="grid grid-cols-1 gap-4">
           <DialogTitle className="sr-only">{`Request to rent ${propertyName}`}</DialogTitle>
 
-          <Field data-invalid={Boolean(errors?.message)}>
-            <FieldLabel htmlFor="message">Message</FieldLabel>
-            <Textarea
-              id="message"
-              name="message"
-              rows={5}
-              maxLength={MESSAGE_MAX_LENGTH}
-              defaultValue={state.values?.message}
-              aria-invalid={Boolean(errors?.message)}
-              placeholder="Tell the landlord about yourself and when you'd like to move in."
-              className="max-h-64 min-h-0 text-center text-sm"
-              required
-            />
-            <FieldError errors={toErrors(errors?.message)} />
-          </Field>
+          <form.AppField name="message">
+            {(field) => (
+              <field.TextareaField
+                label="Message"
+                rows={5}
+                maxLength={MESSAGE_MAX_LENGTH}
+                placeholder="Tell the landlord about yourself and when you'd like to move in."
+                className="max-h-64 min-h-0 text-center text-sm"
+                serverErrors={server.errors?.message}
+              />
+            )}
+          </form.AppField>
 
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Sending…" : "Send request"}
+            <Button type="submit" disabled={server.pending}>
+              {server.pending ? "Sending…" : "Send request"}
             </Button>
           </DialogFooter>
         </form>

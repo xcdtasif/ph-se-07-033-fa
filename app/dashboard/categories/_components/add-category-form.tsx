@@ -1,27 +1,27 @@
 "use client"
 
+import { submitWith } from "@/components/form/app-form"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
-import { useFormAction } from "@/hooks/use-form-action"
 
 import { createCategoryAction } from "../_actions/category-actions"
-import { CategoryNameField } from "./category-name-field"
+import { CategoryNameField, useCategoryForm } from "./category-name-field"
 
 // Laid out like the profile's edit form; the field empties once the category is added
 export function AddCategoryForm() {
-  const [state, formAction, pending, formProps] = useFormAction(createCategoryAction)
+  const { form, server } = useCategoryForm("", createCategoryAction, () => form.reset())
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
         <CategoryNameField
+          form={form}
           id="new-category"
-          defaultValue={state.values?.name}
-          errors={state.fieldErrors?.name}
+          errors={server.errors?.name}
           placeholder="e.g. Studio"
         />
-        <Button type="submit" size="sm" disabled={pending} className="self-center text-sm">
-          {pending ? "Adding…" : "Add category"}
+        <Button type="submit" size="sm" disabled={server.pending} className="self-center text-sm">
+          {server.pending ? "Adding…" : "Add category"}
         </Button>
       </FieldGroup>
     </form>

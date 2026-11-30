@@ -5,6 +5,8 @@ import { formatNumber } from "@/lib/format"
 import { nameSchema } from "@/lib/schemas"
 import { PROPERTY_IMAGE_MAX_COUNT } from "@/lib/uploadthing"
 
+import type { Photo } from "../_components/photo-picker"
+
 // The textarea stops here too, so the description can't grow past what the backend takes
 export const DESCRIPTION_MAX_LENGTH = 2000
 
@@ -21,6 +23,13 @@ const amountSchema = (label: string) =>
         .positive({ error: `${label} must be more than 0` })
         .max(MAX_AMOUNT, { error: `${label} must be at most ${formatNumber(MAX_AMOUNT)}` }),
     )
+
+// The images: at least one, at most two, the cover first
+const imagesSchema = <Item extends z.ZodType>(item: Item) =>
+  z
+    .array(item)
+    .min(1, { error: "Add at least one image" })
+    .max(PROPERTY_IMAGE_MAX_COUNT, { error: `Add at most ${PROPERTY_IMAGE_MAX_COUNT} images` })
 
 // Mirrors POST /api/landlord/properties in docs/api-docs/property.md
 export const propertySchema = z.object({
@@ -40,13 +49,13 @@ export const propertySchema = z.object({
     .max(200, { error: "Location must be at most 200 characters" }),
   rent: amountSchema("Rent"),
   deposit: amountSchema("Deposit"),
-  images: z
-    .array(z.string())
-    .min(1, { error: "Add at least one image" })
-    .max(PROPERTY_IMAGE_MAX_COUNT, { error: `Add at most ${PROPERTY_IMAGE_MAX_COUNT} images` }),
+  images: imagesSchema(z.string()),
 })
 
-export type PropertyField = keyof z.infer<typeof propertySchema>
+/*
+The same rules in the browser, where the images are photos: uploaded ones and picked files not
+uploaded yet, which upload only once everything else passes
+*/
+export const propertyFormSchema = propertySchema.extend({ images: imagesSchema(z.custom<Photo>()) })
 
-// The text fields as the form posts them, kept so a failed submit doesn't clear them
-export type PropertyValues = Partial<Record<Exclude<PropertyField, "images">, string>>
+export type PropertyField = keyof z.infer<typeof propertySchema>

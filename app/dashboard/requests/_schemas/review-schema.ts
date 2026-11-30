@@ -7,9 +7,9 @@ Mirrors POST /api/tenant/reviews in docs/api-docs/review.md. `requestId` comes f
 so only the rating and comment are form fields.
 */
 export const reviewSchema = z.object({
-  // A missing rating arrives as "", which coerces to 0
+  // The chosen star as text, as the form holds it and posts it; none is "", which coerces to 0
   rating: z.coerce
-    .number()
+    .number<string>()
     .int()
     .min(1, { error: "Choose a rating" })
     .max(5, { error: "Rating must be at most 5" }),
