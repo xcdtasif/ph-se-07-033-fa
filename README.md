@@ -87,10 +87,10 @@ Open <http://localhost:3000>.
 
 The live API has the backend's sample data. Every sample user's password is `1a2s3d4f`.
 
-| Role     | Email                  |
-| -------- | ---------------------- |
-| Tenant   | `tenant01@gmail.com`   |
-| Landlord | `landlord01@gmail.com` |
+| Role     | Email                    |
+| -------- | ------------------------ |
+| Tenant   | `tenant01@example.com`   |
+| Landlord | `landlord01@example.com` |
 
 The login page's demo buttons log in as either of them, or as the admin, in one click.
 

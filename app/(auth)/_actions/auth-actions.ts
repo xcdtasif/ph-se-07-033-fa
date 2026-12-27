@@ -59,9 +59,9 @@ shared password is already public in the backend's README, and keeping it here, 
 means the client only sends which account it wants.
 */
 const DEMO_ACCOUNTS = {
-  admin: "admin01@gmail.com",
-  landlord: "landlord01@gmail.com",
-  tenant: "tenant01@gmail.com",
+  admin: "admin01@example.com",
+  landlord: "landlord01@example.com",
+  tenant: "tenant01@example.com",
 } as const
 const DEMO_PASSWORD = "1a2s3d4f"
 
