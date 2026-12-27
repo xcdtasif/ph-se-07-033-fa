@@ -99,13 +99,14 @@ card `4242 4242 4242 4242`, any future expiry date and any CVC.
 
 ### Scripts
 
-| Script       | What it does                             |
-| ------------ | ---------------------------------------- |
-| `pnpm dev`   | Start the dev server with reload         |
-| `pnpm build` | Clear `.next`, then build for production |
-| `pnpm start` | Run the production build                 |
-| `pnpm fmt`   | Format the code                          |
-| `pnpm lint`  | Lint the code and apply fixes            |
+| Script             | What it does                                      |
+| ------------------ | ------------------------------------------------- |
+| `pnpm dev`         | Start the dev server with reload                  |
+| `pnpm build`       | Clear `.next`, then build for production          |
+| `pnpm start`       | Run the production build                          |
+| `pnpm fmt`         | Format the code                                   |
+| `pnpm lint`        | Lint the code and apply fixes                     |
+| `pnpm vc:env-sync` | Replace Vercel's variables with `.env.production` |
 
 ## API Integration
 
@@ -135,6 +136,6 @@ Each route keeps its own `_components`, `_actions` (Server Actions) and `_schema
 
 ## Deployment
 
-The app deploys to Vercel. Set `API_URL` in the project to the live API. The backend's
-`CLIENT_URL` must be this site's URL: it's the only origin the backend allows, and where Stripe
-sends the tenant back after checkout.
+The app deploys to Vercel. Set `API_URL` in the project to the live API, by hand or with
+`pnpm vc:env-sync`, then redeploy. The backend's `CLIENT_URL` must be this site's URL: it's the only
+origin the backend allows, and where Stripe sends the tenant back after checkout.
