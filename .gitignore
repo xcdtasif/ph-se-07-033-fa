@@ -42,11 +42,8 @@ next-env.d.ts
 
 _inbox
 _ph
-.agents
-.claude
 .fallow
 
 .env*
 !.env.example
-skills-lock.json
 AGENTS.md
