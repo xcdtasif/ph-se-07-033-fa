@@ -24,16 +24,19 @@ type ConfirmChangeProps = {
   title: string
   description: string
   keepLabel: string
+  // The card's main action, not a destructive one
+  primary?: boolean
   disabled: boolean
   onConfirm: () => void
 }
 
-// A change that can't be undone asks first; confirming closes the dialog and applies it at once
+// Every change of status asks first; confirming closes the dialog and applies it at once
 function ConfirmChange({
   label,
   title,
   description,
   keepLabel,
+  primary = false,
   disabled,
   onConfirm,
 }: ConfirmChangeProps) {
@@ -42,7 +45,14 @@ function ConfirmChange({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        render={<Button variant="outline" size="sm" className="text-sm" disabled={disabled} />}
+        render={
+          <Button
+            variant={primary ? "default" : "outline"}
+            size="sm"
+            className="text-sm"
+            disabled={disabled}
+          />
+        }
       >
         {label}
       </DialogTrigger>
@@ -54,7 +64,7 @@ function ConfirmChange({
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>{keepLabel}</DialogClose>
           <Button
-            variant="destructive"
+            variant={primary ? "default" : "destructive"}
             onClick={() => {
               setOpen(false)
               onConfirm()
@@ -127,14 +137,15 @@ export function LandlordRequestItem({ request, showProperty = true }: LandlordRe
           <>
             {reject}
             {property.status === "AVAILABLE" && (
-              <Button
-                size="sm"
-                className="text-sm"
+              <ConfirmChange
+                label="Approve request"
+                title="Approve this request?"
+                description="The property will be reserved while the tenant pays the deposit."
+                keepLabel="Keep pending"
+                primary
                 disabled={pending}
-                onClick={() => change("APPROVED")}
-              >
-                Approve request
-              </Button>
+                onConfirm={() => change("APPROVED")}
+              />
             )}
           </>
         ) : status === "APPROVED" ? (
