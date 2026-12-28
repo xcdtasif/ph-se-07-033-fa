@@ -124,7 +124,11 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
             <div className="divider-dashed flex flex-col gap-2 pt-6">
               {loggedIn ? (
                 <>
+                  <Link href="/profile" onClick={close} className={buttonVariants()}>
+                    Profile
+                  </Link>
                   <Button
+                    variant="outline"
                     onClick={() => {
                       logoutNext.current = true
                       close()
@@ -132,25 +136,18 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
                   >
                     Log out
                   </Button>
-                  <Link
-                    href="/profile"
-                    onClick={close}
-                    className={buttonVariants({ variant: "outline" })}
-                  >
-                    Profile
-                  </Link>
                 </>
               ) : (
                 <>
-                  <AuthLink href="/login" onClick={close} className={buttonVariants()}>
-                    Log in
+                  <AuthLink href="/signup" onClick={close} className={buttonVariants()}>
+                    Sign up
                   </AuthLink>
                   <AuthLink
-                    href="/signup"
+                    href="/login"
                     onClick={close}
                     className={buttonVariants({ variant: "outline" })}
                   >
-                    Sign up
+                    Log in
                   </AuthLink>
                 </>
               )}

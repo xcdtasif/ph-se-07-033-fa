@@ -35,28 +35,25 @@ async function NavbarLinks() {
 }
 
 /*
-Desktop: the theme toggle, then Profile and Log out, or Sign up and Log in. The toggle waits with
-the buttons, so it appears where it stays instead of moving once they replace their placeholder
+Desktop: Log out and Profile, or Log in and Sign up
 */
 async function NavbarAccount() {
   const loggedIn = await readLoggedIn()
 
   return loggedIn ? (
     <>
-      <ThemeToggle />
-      <Link href="/profile" className={buttonVariants({ variant: "outline" })}>
+      <LogoutButton />
+      <Link href="/profile" className={buttonVariants()}>
         Profile
       </Link>
-      <LogoutButton />
     </>
   ) : (
     <>
-      <ThemeToggle />
-      <AuthLink href="/signup" className={buttonVariants({ variant: "outline" })}>
-        Sign up
-      </AuthLink>
-      <AuthLink href="/login" className={buttonVariants()}>
+      <AuthLink href="/login" className={buttonVariants({ variant: "outline" })}>
         Log in
+      </AuthLink>
+      <AuthLink href="/signup" className={buttonVariants()}>
+        Sign up
       </AuthLink>
     </>
   )
@@ -87,10 +84,15 @@ export function Navbar() {
           </Suspense>
         </div>
         <div className="hidden items-center gap-2 justify-self-end lg:flex">
-          {/* As wide as the toggle and buttons: 184px logged in, 181px for a guest */}
-          <Suspense fallback={<div className="skeleton h-8 w-46 rounded-lg" aria-hidden="true" />}>
-            <NavbarAccount />
-          </Suspense>
+          <ThemeToggle />
+          {/* As wide as either pair of buttons, so the toggle beside them never moves */}
+          <div className="flex min-w-36 justify-end gap-2">
+            <Suspense
+              fallback={<div className="skeleton h-8 w-36 rounded-lg" aria-hidden="true" />}
+            >
+              <NavbarAccount />
+            </Suspense>
+          </div>
         </div>
         {/* The menu button's placeholder is its own size, so the toggle needn't wait for it */}
         <div className="ml-auto flex items-center gap-2 lg:hidden">
