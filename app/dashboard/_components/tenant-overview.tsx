@@ -31,7 +31,7 @@ const REQUESTS: Stat<StatKey>[] = [
     key: "completed",
     label: "Completed",
     icon: Flag,
-    note: "Finished rentals, ready for a review",
+    note: "Finished rentals",
     href: requestsHref("COMPLETED"),
   },
 ]
