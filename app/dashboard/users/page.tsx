@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import { SearchBox } from "@/components/shared/search-box"
 import { parsePage, parseSearch } from "@/lib/pagination"
 
@@ -61,7 +60,6 @@ function UsersPageSkeleton() {
 export default function UsersPage({ searchParams }: PageProps<"/dashboard/users">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Users" />
       <Suspense fallback={<UsersPageSkeleton />}>
         <UsersList searchParams={searchParams} />
       </Suspense>

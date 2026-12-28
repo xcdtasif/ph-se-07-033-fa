@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import {
   parsePropertyFilter,
   PropertyStatusFilter,
@@ -34,6 +33,14 @@ async function PropertiesList({
         filter={filter}
         href={(option) => propertiesHref({ filter: option })}
         listId="properties"
+        action={
+          <Link
+            href="/dashboard/properties/add"
+            className={buttonVariants({ size: "sm", className: "text-sm" })}
+          >
+            Add property
+          </Link>
+        }
       />
       {/* A page change jumps here, to the first card */}
       <div id="properties" className="jump-target-4">
@@ -49,7 +56,10 @@ async function PropertiesList({
 function PropertiesPageSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="skeleton h-9 w-full max-w-xl rounded-lg" />
+      <div className="flex items-start justify-between gap-4">
+        <div className="skeleton h-9 w-full max-w-xl rounded-lg" />
+        <div className="skeleton h-7 w-26 shrink-0 rounded-lg" />
+      </div>
       <LandlordPropertiesSkeleton />
     </div>
   )
@@ -61,17 +71,6 @@ export default function LandlordPropertiesPage({
 }: PageProps<"/dashboard/properties/landlord">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader
-        title="Properties"
-        action={
-          <Link
-            href="/dashboard/properties/add"
-            className={buttonVariants({ size: "sm", className: "text-sm" })}
-          >
-            Add property
-          </Link>
-        }
-      />
       <Suspense fallback={<PropertiesPageSkeleton />}>
         <PropertiesList searchParams={searchParams} />
       </Suspense>

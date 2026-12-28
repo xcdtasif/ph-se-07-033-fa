@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import {
   parsePropertyFilter,
   PropertyStatusFilter,
@@ -75,7 +74,6 @@ export default function AdminPropertiesPage({
 }: PageProps<"/dashboard/properties/admin">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Properties" />
       <Suspense fallback={<PropertiesPageSkeleton />}>
         <PropertiesList searchParams={searchParams} />
       </Suspense>

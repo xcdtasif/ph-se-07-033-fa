@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import { parseReviewFilter, ReviewFilterStrip } from "@/components/shared/review-filter"
 import { reviewsHref } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
@@ -54,7 +53,6 @@ function ReviewsPageSkeleton() {
 export default function AdminReviewsPage({ searchParams }: PageProps<"/dashboard/reviews/admin">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Reviews" />
       <Suspense fallback={<ReviewsPageSkeleton />}>
         <ReviewsList searchParams={searchParams} />
       </Suspense>

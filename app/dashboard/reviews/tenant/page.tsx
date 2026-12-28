@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import { parsePage } from "@/lib/pagination"
 
 import { TenantReviews, TenantReviewsSkeleton } from "../_components/tenant-reviews"
@@ -26,7 +25,6 @@ export default function TenantReviewsPage({
 }: PageProps<"/dashboard/reviews/tenant">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Reviews" />
       {/* A page change jumps here, to the first card */}
       <div id="reviews" className="jump-target-4">
         <Suspense fallback={<TenantReviewsSkeleton />}>

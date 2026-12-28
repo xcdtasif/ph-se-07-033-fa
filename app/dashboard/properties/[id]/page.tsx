@@ -7,6 +7,7 @@ import {
   LandlordRequestsSkeleton,
 } from "@/app/dashboard/requests/_components/landlord-requests"
 import { PageHeader } from "@/components/shared/page-header"
+import { PropertyHeading, PropertyHeadingSkeleton } from "@/components/shared/property-heading"
 import { parseRequestStatus, RequestStatusFilter } from "@/components/shared/request-status-filter"
 import { buttonVariants } from "@/components/ui/button"
 import { parsePage } from "@/lib/pagination"
@@ -56,6 +57,13 @@ async function ViewListing({ params }: Pick<OwnPropertyPageProps, "params">) {
       View property
     </Link>
   ) : null
+}
+
+// Which property the page is about; if it can't be read, the lists below show why
+async function OwnPropertyHeading({ params }: Pick<OwnPropertyPageProps, "params">) {
+  const result = await getOwnProperty((await params).id)
+
+  return result.success ? <PropertyHeading property={result.data} inDashboard /> : null
 }
 
 // The status strip, then that status's requests; a new status keeps the current cards, faded, until its own arrive
@@ -119,8 +127,6 @@ export default function OwnPropertyPage(props: OwnPropertyPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        // No visible heading; the sections' headings sit under this one
-        title="Property requests and reviews"
         back={{ href: "/dashboard/properties", label: "All properties" }}
         action={
           <Suspense fallback={<div className="skeleton h-7 w-24 rounded-lg" aria-hidden="true" />}>
@@ -128,15 +134,18 @@ export default function OwnPropertyPage(props: OwnPropertyPageProps) {
           </Suspense>
         }
       />
+      <Suspense fallback={<PropertyHeadingSkeleton />}>
+        <OwnPropertyHeading params={props.params} />
+      </Suspense>
       <div className="flex flex-col gap-10">
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">Requests</h2>
+          <h3 className="text-lg font-semibold tracking-tight">Requests</h3>
           <Suspense fallback={<RequestsSkeleton />}>
             <Requests {...props} />
           </Suspense>
         </section>
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">Reviews</h2>
+          <h3 className="text-lg font-semibold tracking-tight">Reviews</h3>
           {/* A page change jumps here, to the first card */}
           <div id="reviews" className="jump-target-4">
             <Suspense fallback={<OwnPropertyReviewsSkeleton />}>

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { PROPERTY_STATUSES, type PropertyStatus } from "@/lib/types"
 
 import { HIDDEN_PILL_COLORS } from "./hidden-badge"
@@ -58,6 +60,8 @@ type PropertyStatusFilterProps = {
   listId: string
   // Adds the Banned pill
   admin?: boolean
+  // A button at the row's end
+  action?: ReactNode
 }
 
 export function PropertyStatusFilter({
@@ -65,6 +69,7 @@ export function PropertyStatusFilter({
   href,
   listId,
   admin = false,
+  action,
 }: PropertyStatusFilterProps) {
   return (
     <StatusFilter
@@ -75,6 +80,7 @@ export function PropertyStatusFilter({
       statusLabel={propertyFilterLabel}
       statusColors={filterColors}
       listId={listId}
+      action={action}
     />
   )
 }

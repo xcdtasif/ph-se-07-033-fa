@@ -14,8 +14,7 @@ type PageHeaderProps = {
   | {
       // A link back to the list the page belongs to, in place of the heading
       back: { href: string; label: string }
-      // A heading for screen readers, for a page with no visible one
-      title?: string
+      title?: undefined
     }
 )
 
@@ -29,16 +28,13 @@ export function PageHeader({ title, back, action }: PageHeaderProps) {
   return (
     <div className="flex h-8 items-center justify-between gap-4">
       {back ? (
-        <>
-          {title && <h1 className="sr-only">{title}</h1>}
-          <Link
-            href={back.href}
-            className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            {back.label}
-          </Link>
-        </>
+        <Link
+          href={back.href}
+          className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          {back.label}
+        </Link>
       ) : (
         <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
       )}

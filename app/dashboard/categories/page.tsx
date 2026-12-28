@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import { SearchBox } from "@/components/shared/search-box"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { categoriesHref } from "@/lib/dashboard"
@@ -63,7 +62,6 @@ the profile's edit card, then the search and the list
 export default function CategoriesPage({ searchParams }: PageProps<"/dashboard/categories">) {
   return (
     <section className="mx-auto flex w-full max-w-lg flex-col gap-6">
-      <PageHeader title="Categories" />
       <Card>
         <CardHeader>
           <CardTitle>

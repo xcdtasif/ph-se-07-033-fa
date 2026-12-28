@@ -18,7 +18,8 @@ export default async function AddPropertyPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-lg flex-col gap-6">
-      <PageHeader title="Add property" />
+      <PageHeader back={{ href: "/dashboard/properties", label: "All properties" }} />
+      <h2 className="text-lg font-semibold tracking-tight">Add property</h2>
       {categories.success ? (
         <div className="bg-card rounded-xl border p-4">
           <PropertyForm

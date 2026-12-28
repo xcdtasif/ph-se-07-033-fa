@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 import { ScrollFade } from "@/components/ui/scroll-fade"
 import { cn } from "@/lib/utils"
@@ -21,13 +22,15 @@ type StatusFilterProps<Status extends string> = {
   showAll?: boolean
   // The id of the list the strip filters, faded while a status loads
   listId: string
+  // A button at the row's end, e.g. Add property; it stays put while the pills scroll
+  action?: ReactNode
 }
 
 /*
 One line of status pills in the badges' colours ("All", if shown, white with a thin ring), the
 selected one with the dot under it. On a phone it scrolls sideways within the content width instead
 of wrapping (ScrollFade). Picking a status keeps the scroll position, and the list's current
-cards stay, faded, until that status's cards replace them.
+cards stay, faded, until that status's cards replace them. An action sits at the row's end.
 */
 export function StatusFilter<Status extends string>({
   label,
@@ -38,10 +41,11 @@ export function StatusFilter<Status extends string>({
   statusColors,
   showAll = true,
   listId,
+  action,
 }: StatusFilterProps<Status>) {
   const options = showAll ? [undefined, ...statuses] : statuses
 
-  return (
+  const nav = (
     <nav aria-label={label}>
       <ScrollFade>
         <ul className="flex w-max gap-2">
@@ -73,5 +77,14 @@ export function StatusFilter<Status extends string>({
         </ul>
       </ScrollFade>
     </nav>
+  )
+
+  return action ? (
+    <div className="flex items-start gap-4">
+      <div className="min-w-0 flex-1">{nav}</div>
+      <div className="shrink-0">{action}</div>
+    </div>
+  ) : (
+    nav
   )
 }

@@ -14,11 +14,11 @@ export type Stat<Key extends string> = {
 }
 
 /*
-A card that opens a page, for the stat cards and the dashboard's section cards. On hover it
+A card that opens a page. On hover it
 mixes in the text colour, 4% (7% in dark mode), a step past the page behind it, and its border
 darkens to the outline buttons'
 */
-export const CARD_LINK =
+const CARD_LINK =
   "bg-card focus-visible:ring-ring/50 hover:border-foreground/25 flex flex-1 rounded-xl border p-4 transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)] focus-visible:ring-3 dark:hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_7%)]"
 
 // The label and icon on top, the figure, then what it counts

@@ -65,13 +65,14 @@ export default function EditPropertyPage({ params }: PageProps<"/dashboard/prope
   return (
     <section className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <PageHeader
-        title="Edit property"
+        back={{ href: "/dashboard/properties", label: "All properties" }}
         action={
           <Suspense fallback={<div className="skeleton h-7 w-28 rounded-lg" aria-hidden="true" />}>
             <DeleteButton params={params} />
           </Suspense>
         }
       />
+      <h2 className="text-lg font-semibold tracking-tight">Edit property</h2>
       <Suspense fallback={<PropertyFormSkeleton />}>
         <EditProperty params={params} />
       </Suspense>

@@ -1,6 +1,5 @@
 import { Suspense, type ComponentType, type ReactNode } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
 import { parseRequestStatus, RequestStatusFilter } from "@/components/shared/request-status-filter"
 import { requestsHref } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
@@ -40,7 +39,7 @@ async function RequestsList({ searchParams, List, Skeleton }: RequestsPageProps)
 }
 
 /*
-The requests page as every role sees it: the heading, the status strip and the role's cards. The
+The requests page as every role sees it: the status strip and the role's cards. The
 proxy shows each role its own page at `/dashboard/requests`, so the first load's skeleton
 matches the cards that arrive, status links' row included.
 */
@@ -49,7 +48,6 @@ export function RequestsPage(props: RequestsPageProps) {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Requests" />
       <Suspense
         fallback={
           <div className="flex flex-col gap-6" aria-hidden="true">
