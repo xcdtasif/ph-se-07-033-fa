@@ -204,7 +204,7 @@ export function PropertyForm({ categories, property, action, submitLabel }: Prop
               label="Description"
               rows={5}
               maxLength={DESCRIPTION_MAX_LENGTH}
-              placeholder="Describe the rooms, the building and what's nearby."
+              placeholder="The rooms, the building, what's nearby"
               // The labels' size; the textarea is larger on small screens otherwise
               className="text-sm"
               serverErrors={server.errors?.description}

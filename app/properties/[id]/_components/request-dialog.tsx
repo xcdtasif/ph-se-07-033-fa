@@ -8,7 +8,9 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
@@ -49,7 +51,11 @@ export function RequestDialog({ propertyId, propertyName }: RequestDialogProps) 
       {/* Focuses the dialog itself, not the first field, so the placeholder shows until a click */}
       <DialogContent ref={popupRef} initialFocus={popupRef} className="grid-cols-1 sm:max-w-md">
         <form noValidate onSubmit={submitWith(form)} className="grid grid-cols-1 gap-4">
-          <DialogTitle className="sr-only">{`Request to rent ${propertyName}`}</DialogTitle>
+          {/* Clear of the close button in the corner */}
+          <DialogHeader className="px-6">
+            <DialogTitle>Request to rent</DialogTitle>
+            <DialogDescription>{propertyName}</DialogDescription>
+          </DialogHeader>
 
           <form.AppField name="message">
             {(field) => (
@@ -57,8 +63,8 @@ export function RequestDialog({ propertyId, propertyName }: RequestDialogProps) 
                 label="Message"
                 rows={5}
                 maxLength={MESSAGE_MAX_LENGTH}
-                placeholder="Tell the landlord about yourself and when you'd like to move in."
-                className="max-h-64 min-h-0 text-center text-sm"
+                placeholder="Introduce yourself and your move-in date"
+                className="max-h-64 min-h-0 text-sm"
                 serverErrors={server.errors?.message}
               />
             )}

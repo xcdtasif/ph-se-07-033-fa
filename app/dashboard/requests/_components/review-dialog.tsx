@@ -61,8 +61,8 @@ export function ReviewDialog({ requestId, propertyName }: ReviewDialogProps) {
                 label="Comment"
                 rows={5}
                 maxLength={COMMENT_MAX_LENGTH}
-                placeholder="Tell other tenants about the property and the landlord."
-                className="max-h-64 min-h-0 text-center text-sm"
+                placeholder="How were the property and the landlord?"
+                className="max-h-64 min-h-0 text-sm"
                 serverErrors={server.errors?.comment}
               />
             )}
