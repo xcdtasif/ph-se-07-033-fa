@@ -29,8 +29,8 @@ export async function PropertyReviews({ propertyId, page }: { propertyId: string
 
   return (
     <div className="flex flex-col gap-6">
-      {/* A card per review, two per row on desktop */}
-      <ul className="grid gap-4 lg:grid-cols-2">
+      {/* A card per review, two per row from a tablet up */}
+      <ul className="grid gap-4 sm:grid-cols-2">
         {reviews.map((review) => (
           <li key={review.id} className="bg-card flex flex-col gap-2 rounded-xl border p-4">
             <p className="font-medium">{review.tenant.name}</p>
@@ -75,7 +75,7 @@ export function PropertyReviewsSkeleton({ count }: { count: number }) {
 
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {Array.from({ length: Math.min(count, REVIEWS_PAGE_SIZE) }, (_, index) => (
           <div key={index} className="bg-card flex flex-col gap-2 rounded-xl border p-4">
             <SkeletonText className="w-32" />

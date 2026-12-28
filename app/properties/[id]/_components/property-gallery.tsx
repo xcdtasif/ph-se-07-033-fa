@@ -8,7 +8,7 @@ import { PropertyImage } from "@/components/shared/property-image"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
-const SIZES = "(min-width: 1024px) 704px, 100vw"
+const SIZES = "(min-width: 1152px) 736px, (min-width: 1024px) 66vw, 100vw"
 
 // How far a finger must move sideways to count as a swipe, in px
 const SWIPE_DISTANCE = 40
