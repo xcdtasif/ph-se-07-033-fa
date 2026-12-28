@@ -128,7 +128,6 @@ export function LandlordRequestItem({ request, showProperty = true }: LandlordRe
             {reject}
             {property.status === "AVAILABLE" && (
               <Button
-                variant="outline"
                 size="sm"
                 className="text-sm"
                 disabled={pending}
