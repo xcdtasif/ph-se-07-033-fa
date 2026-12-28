@@ -2,13 +2,13 @@ import { unstable_rethrow } from "next/navigation"
 
 import { env } from "@/config/env"
 
-export type ApiMeta = {
+type ApiMeta = {
   page: number
   limit: number
   total: number
 }
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
   success: true
   statusCode: number
   message: string

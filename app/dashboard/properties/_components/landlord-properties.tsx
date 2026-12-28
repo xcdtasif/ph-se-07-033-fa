@@ -1,10 +1,10 @@
-import { MapPin } from "lucide-react"
 import Link from "next/link"
 
 import { ApiError } from "@/components/shared/api-error"
 import { HiddenBadge } from "@/components/shared/hidden-badge"
 import { Pagination, PaginationSkeleton } from "@/components/shared/pagination"
 import { PropertyImage } from "@/components/shared/property-image"
+import { PropertyLocationPrices } from "@/components/shared/property-location-prices"
 import { PropertyStatusBadge } from "@/components/shared/property-status-badge"
 import {
   propertyFilterLabel,
@@ -16,7 +16,7 @@ import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import { authFetch } from "@/lib/auth-fetch"
 import { propertiesHref } from "@/lib/dashboard"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate } from "@/lib/format"
 import type { Property } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -62,21 +62,7 @@ function PropertyItem({ property }: { property: Property }) {
         >
           {name}
         </Link>
-        <p className="text-muted-foreground flex items-center gap-1 text-sm">
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
-          <span className="line-clamp-1">{property.location}</span>
-        </p>
-        {/* On a narrow screen it wraps between the two prices, never inside one */}
-        <p className="flex flex-wrap gap-x-2 text-sm">
-          <span className="whitespace-nowrap">
-            {formatMoney(property.rent)}
-            <span className="text-muted-foreground"> / month</span>
-          </span>
-          <span className="whitespace-nowrap">
-            {formatMoney(property.deposit)}
-            <span className="text-muted-foreground"> deposit</span>
-          </span>
-        </p>
+        <PropertyLocationPrices property={property} />
         <div className="flex items-center justify-between gap-2">
           <p className="text-muted-foreground text-xs">
             Listed on {formatDate(property.createdAt)}

@@ -21,7 +21,7 @@ export const getOwnProperty = cache(async (id: string) => {
 // The requests the property's page shows first: the ones waiting for the landlord
 export const DEFAULT_REQUEST_STATUS: RequestStatus = "PENDING"
 
-export type OwnPropertyQuery = {
+type OwnPropertyQuery = {
   status?: RequestStatus
   requestsPage?: number
   reviewsPage?: number

@@ -1,29 +1,21 @@
 import Link from "next/link"
 
 import { ApiError } from "@/components/shared/api-error"
-import { MessageText, MessageTextSkeleton } from "@/components/shared/message-text"
 import { Pagination, PaginationSkeleton } from "@/components/shared/pagination"
-import { SkeletonText } from "@/components/shared/skeleton-text"
-import { Stars, StarsSkeleton } from "@/components/shared/stars"
+import { TenantReviewCard, TenantReviewCardSkeleton } from "@/components/shared/tenant-review-card"
 import { buttonVariants } from "@/components/ui/button"
 import { authFetch } from "@/lib/auth-fetch"
-import { formatDate } from "@/lib/format"
 import type { LandlordReview } from "@/lib/types"
 
 const REVIEWS_PAGE_SIZE = 6
 
-// A comment's length isn't known, so each card assumes two lines
+// A full page of cards while the reviews load
 export function OwnPropertyReviewsSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: REVIEWS_PAGE_SIZE }, (_, index) => (
-          <div key={index} className="bg-card flex flex-col gap-2 rounded-xl border p-4">
-            <SkeletonText className="w-1/3" />
-            <StarsSkeleton className="text-xs" />
-            <MessageTextSkeleton />
-            <SkeletonText className="w-32 text-xs" />
-          </div>
+          <TenantReviewCardSkeleton key={index} />
         ))}
       </div>
       <PaginationSkeleton />
@@ -80,16 +72,7 @@ export async function OwnPropertyReviews({ propertyId, page, href }: OwnProperty
     <div className="flex flex-col gap-6">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {reviews.map((review) => (
-          <li key={review.id} className="bg-card flex flex-col gap-2 rounded-xl border p-4">
-            <p className="font-medium">{review.tenant.name}</p>
-            <div className="flex items-center gap-2 text-xs">
-              <Stars rating={review.rating} />
-            </div>
-            <MessageText>{review.comment}</MessageText>
-            <p className="text-muted-foreground text-xs">
-              Reviewed on {formatDate(review.createdAt)}
-            </p>
-          </li>
+          <TenantReviewCard key={review.id} review={review} />
         ))}
       </ul>
       <Pagination

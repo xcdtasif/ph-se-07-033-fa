@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 
 // A dashed outline in muted text, like the hidden card it marks; the Hidden filter pill uses it too
-export const HIDDEN_COLORS = "text-muted-foreground border border-dashed border-foreground/25"
+const HIDDEN_COLORS = "text-muted-foreground border border-dashed border-foreground/25"
 
 /*
 The pills darken on hover by brightness, which a see-through pill doesn't show, so the Hidden one

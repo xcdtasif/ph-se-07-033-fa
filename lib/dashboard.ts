@@ -37,22 +37,32 @@ export const DASHBOARD_SECTIONS: Record<UserRole, DashboardSection[]> = {
 export const isSectionPath = (href: string, pathname: string) =>
   pathname === href || pathname.startsWith(`${href}/`)
 
-// The requests page's URL for a status filter and page, leaving defaults out of the query
-export const requestsHref = (status?: RequestStatus, page = 1) => {
+// A list page's URL with its filters, leaving empty ones and page 1 out of the query
+export const queryHref = (
+  path: string,
+  filters: Record<string, string | undefined>,
+  page: number,
+) => {
   const query = new URLSearchParams()
 
-  if (status) {
-    query.set("status", status)
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) {
+      query.set(name, value)
+    }
   }
 
   if (page > 1) {
     query.set("page", String(page))
   }
 
-  const search = query.toString()
+  const text = query.toString()
 
-  return search ? `/dashboard/requests?${search}` : "/dashboard/requests"
+  return text ? `${path}?${text}` : path
 }
+
+// The requests page's URL for a status filter and page, leaving defaults out of the query
+export const requestsHref = (status?: RequestStatus, page = 1) =>
+  queryHref("/dashboard/requests", { status }, page)
 
 /*
 The properties page's URL for a filter, search (the admin's) and page, leaving defaults out of
@@ -66,59 +76,12 @@ export const propertiesHref = ({
   filter?: PropertyFilter
   search?: string
   page?: number
-} = {}) => {
-  const query = new URLSearchParams()
-
-  if (filter) {
-    query.set("status", filter)
-  }
-
-  if (search) {
-    query.set("search", search)
-  }
-
-  if (page > 1) {
-    query.set("page", String(page))
-  }
-
-  const text = query.toString()
-
-  return text ? `/dashboard/properties?${text}` : "/dashboard/properties"
-}
+} = {}) => queryHref("/dashboard/properties", { status: filter, search }, page)
 
 // The reviews page's URL for a filter (the admin's) and page, leaving defaults out of the query
-export const reviewsHref = ({
-  filter,
-  page = 1,
-}: { filter?: ReviewFilter; page?: number } = {}) => {
-  const query = new URLSearchParams()
-
-  if (filter) {
-    query.set("status", filter)
-  }
-
-  if (page > 1) {
-    query.set("page", String(page))
-  }
-
-  const text = query.toString()
-
-  return text ? `/dashboard/reviews?${text}` : "/dashboard/reviews"
-}
+export const reviewsHref = ({ filter, page = 1 }: { filter?: ReviewFilter; page?: number } = {}) =>
+  queryHref("/dashboard/reviews", { status: filter }, page)
 
 // The categories page's URL for a search and page, leaving defaults out of the query
-export const categoriesHref = ({ search, page = 1 }: { search?: string; page?: number } = {}) => {
-  const query = new URLSearchParams()
-
-  if (search) {
-    query.set("search", search)
-  }
-
-  if (page > 1) {
-    query.set("page", String(page))
-  }
-
-  const text = query.toString()
-
-  return text ? `/dashboard/categories?${text}` : "/dashboard/categories"
-}
+export const categoriesHref = ({ search, page = 1 }: { search?: string; page?: number } = {}) =>
+  queryHref("/dashboard/categories", { search }, page)

@@ -1,6 +1,7 @@
 import { BANNED_COLORS, PILL_COLORS } from "@/components/shared/pill-colors"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { Badge } from "@/components/ui/badge"
+import { queryHref } from "@/lib/dashboard"
 import { USER_ROLES, type UserRole } from "@/lib/types"
 
 /*
@@ -51,25 +52,7 @@ export const usersHref = ({
   filter?: UserFilter
   search?: string
   page?: number
-}) => {
-  const query = new URLSearchParams()
-
-  if (filter) {
-    query.set("filter", filter)
-  }
-
-  if (search) {
-    query.set("search", search)
-  }
-
-  if (page > 1) {
-    query.set("page", String(page))
-  }
-
-  const text = query.toString()
-
-  return text ? `/dashboard/users?${text}` : "/dashboard/users"
-}
+}) => queryHref("/dashboard/users", { filter, search }, page)
 
 export function UserRoleBadge({ role }: { role: UserRole }) {
   const { label, className } = FILTERS[role]

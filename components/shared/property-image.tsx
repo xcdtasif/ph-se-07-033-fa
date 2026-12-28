@@ -6,7 +6,7 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 
 // The first of the placeholder photos the backend seeds properties with
-export const PLACEHOLDER_IMAGE_URL =
+const PLACEHOLDER_IMAGE_URL =
   "https://o3vpd4m2kj.ufs.sh/f/PYLoyXR9oc720G4pCrhANkzH7hFodjsXCu3UOx2r8n1LDR5G"
 
 type PropertyImageProps = Omit<ImageProps, "src" | "onError" | "onLoad"> & { src?: string }
