@@ -1,11 +1,14 @@
 "use client"
 
+import { SlidersHorizontal } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react"
 
+import { CategorySelect } from "@/components/shared/category-select"
 import { useFadeWhilePending } from "@/components/shared/scroll-link"
 import { SearchInput } from "@/components/shared/search-input"
 import { SkeletonText } from "@/components/shared/skeleton-text"
+import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -79,17 +82,14 @@ leaves the page instead of stepping through each keystroke. The fields are kept
 in state, not remounted per URL, so typing keeps focus while results load.
 */
 export function PropertyFiltersForm({ categories, filters }: PropertyFiltersFormProps) {
-  // null is "no category", which is left out of the URL
-  const categoryItems = [
-    { label: "All categories", value: null },
-    ...categories.map((category) => ({ label: category.name, value: category.id })),
-  ]
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   // The current results stay, faded, while the new ones load
   useFadeWhilePending("results", pending)
   const [values, setValues] = useState(() => toValues(filters))
   const [rangeError, setRangeError] = useState(false)
+  // Phones only: the fields after the search, closed at first so the results are in view
+  const [open, setOpen] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   /*
@@ -161,91 +161,95 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
     >
       <Field className="sm:col-span-2">
         <FieldLabel htmlFor="search">Search</FieldLabel>
-        <SearchInput
-          id="search"
-          name="search"
-          placeholder="Name, location or description"
-          maxLength={100}
-          {...NO_AUTOFILL}
-          value={values.search}
-          onChange={(event) => update({ search: event.target.value }, TYPING_DELAY)}
-          onClear={() => update({ search: "" })}
-        />
+        <div className="flex gap-2">
+          <SearchInput
+            id="search"
+            name="search"
+            placeholder="Name, location or description"
+            maxLength={100}
+            {...NO_AUTOFILL}
+            value={values.search}
+            onChange={(event) => update({ search: event.target.value }, TYPING_DELAY)}
+            onClear={() => update({ search: "" })}
+          />
+          <Button
+            variant="outline"
+            aria-expanded={open}
+            aria-controls="more-filters"
+            onClick={() => setOpen(!open)}
+            className="bg-card dark:bg-card sm:hidden"
+          >
+            <SlidersHorizontal aria-hidden="true" />
+            Filters
+          </Button>
+        </div>
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor="categoryId">Category</FieldLabel>
-        <Select
-          id="categoryId"
-          items={categoryItems}
-          value={values.categoryId}
-          onValueChange={(categoryId) => update({ categoryId })}
-        >
-          <SelectTrigger className="bg-card w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {categoryItems.map((item) => (
-              <SelectItem key={item.value ?? "all"} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+      {/* `contents`, so the fields are cells of the form's grid */}
+      <div id="more-filters" className={cn("sm:contents", open ? "contents" : "hidden")}>
+        <Field>
+          <FieldLabel htmlFor="categoryId">Category</FieldLabel>
+          <CategorySelect
+            id="categoryId"
+            categories={categories}
+            value={values.categoryId}
+            onValueChange={(categoryId) => update({ categoryId })}
+          />
+        </Field>
 
-      <Field data-invalid={rangeError}>
-        <FieldLabel htmlFor="minRent">Min rent (BDT)</FieldLabel>
-        <Input
-          className="bg-card"
-          id="minRent"
-          name="minRent"
-          inputMode="numeric"
-          {...NO_AUTOFILL}
-          placeholder="0"
-          value={values.minRent}
-          onChange={(event) => update({ minRent: toDigits(event) }, TYPING_DELAY)}
-          aria-invalid={rangeError}
-          aria-describedby={rangeError ? "rent-error" : undefined}
-        />
-      </Field>
+        <Field data-invalid={rangeError}>
+          <FieldLabel htmlFor="minRent">Min rent (BDT)</FieldLabel>
+          <Input
+            className="bg-card"
+            id="minRent"
+            name="minRent"
+            inputMode="numeric"
+            {...NO_AUTOFILL}
+            placeholder="0"
+            value={values.minRent}
+            onChange={(event) => update({ minRent: toDigits(event) }, TYPING_DELAY)}
+            aria-invalid={rangeError}
+            aria-describedby={rangeError ? "rent-error" : undefined}
+          />
+        </Field>
 
-      <Field data-invalid={rangeError}>
-        <FieldLabel htmlFor="maxRent">Max rent (BDT)</FieldLabel>
-        <Input
-          className="bg-card"
-          id="maxRent"
-          name="maxRent"
-          inputMode="numeric"
-          {...NO_AUTOFILL}
-          placeholder={formatNumber(MAX_AMOUNT)}
-          value={values.maxRent}
-          onChange={(event) => update({ maxRent: toDigits(event) }, TYPING_DELAY)}
-          aria-invalid={rangeError}
-          aria-describedby={rangeError ? "rent-error" : undefined}
-        />
-      </Field>
+        <Field data-invalid={rangeError}>
+          <FieldLabel htmlFor="maxRent">Max rent (BDT)</FieldLabel>
+          <Input
+            className="bg-card"
+            id="maxRent"
+            name="maxRent"
+            inputMode="numeric"
+            {...NO_AUTOFILL}
+            placeholder={formatNumber(MAX_AMOUNT)}
+            value={values.maxRent}
+            onChange={(event) => update({ maxRent: toDigits(event) }, TYPING_DELAY)}
+            aria-invalid={rangeError}
+            aria-describedby={rangeError ? "rent-error" : undefined}
+          />
+        </Field>
 
-      <Field>
-        <FieldLabel htmlFor="sort">Sort by</FieldLabel>
-        <Select
-          id="sort"
-          items={SORT_OPTIONS}
-          value={values.sort}
-          onValueChange={(sort) => update({ sort: sort ?? DEFAULT_SORT })}
-        >
-          <SelectTrigger className="bg-card w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORT_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+        <Field>
+          <FieldLabel htmlFor="sort">Sort by</FieldLabel>
+          <Select
+            id="sort"
+            items={SORT_OPTIONS}
+            value={values.sort}
+            onValueChange={(sort) => update({ sort: sort ?? DEFAULT_SORT })}
+          >
+            <SelectTrigger className="bg-card w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
 
       {/* One message for the pair, across the whole form, so the grid doesn't jump */}
       {rangeError && (
@@ -267,15 +271,18 @@ function FieldSkeleton({ className }: { className?: string }) {
   )
 }
 
-// The form while the categories load: the same grid and fields
+// The form while the categories load: the same grid and fields, on phones the search and button
 export function PropertyFiltersFormSkeleton() {
   return (
     <div aria-hidden="true" className={GRID_CLASS}>
-      <FieldSkeleton className="sm:col-span-2" />
-      <FieldSkeleton />
-      <FieldSkeleton />
-      <FieldSkeleton />
-      <FieldSkeleton />
+      <div className="flex items-end gap-2 sm:col-span-2">
+        <FieldSkeleton className="flex-1" />
+        <div className="skeleton h-8 w-22 rounded-lg sm:hidden" />
+      </div>
+      <FieldSkeleton className="hidden sm:flex" />
+      <FieldSkeleton className="hidden sm:flex" />
+      <FieldSkeleton className="hidden sm:flex" />
+      <FieldSkeleton className="hidden sm:flex" />
     </div>
   )
 }
