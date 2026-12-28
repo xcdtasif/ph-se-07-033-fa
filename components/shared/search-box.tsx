@@ -4,11 +4,11 @@ import { Search } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition } from "react"
 
-import { Input } from "@/components/ui/input"
 import { NO_AUTOFILL } from "@/lib/form"
 import { cn } from "@/lib/utils"
 
 import { useFadeWhilePending } from "./scroll-link"
+import { SearchInput } from "./search-input"
 
 // Typing waits for a pause this long before searching; Enter searches at once
 const TYPING_DELAY = 400
@@ -104,12 +104,11 @@ export function SearchBox({
         {label}
       </label>
       <Search
-        className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 z-10 size-4 -translate-y-1/2"
         aria-hidden="true"
       />
-      <Input
+      <SearchInput
         id={id}
-        type="search"
         placeholder={placeholder}
         maxLength={100}
         {...NO_AUTOFILL}
@@ -120,7 +119,11 @@ export function SearchBox({
           clearTimeout(timer.current)
           timer.current = setTimeout(() => apply(text), TYPING_DELAY)
         }}
-        className="bg-card pl-8"
+        onClear={() => {
+          setValue("")
+          apply("")
+        }}
+        className="pl-8"
       />
     </form>
   )

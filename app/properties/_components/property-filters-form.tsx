@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react"
 
 import { useFadeWhilePending } from "@/components/shared/scroll-link"
+import { SearchInput } from "@/components/shared/search-input"
 import { SkeletonText } from "@/components/shared/skeleton-text"
-import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -42,10 +42,14 @@ type Values = {
   sort: string
 }
 
+/*
+Bare fields on the page, white like cards. 1rem more below than the page's gap (2.5rem in all), so
+the results don't read as one more field, stacked 1rem apart on a phone
+*/
+const GRID_CLASS = "mb-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-6"
+
 // Typing waits for a pause this long before applying; picking from a list applies at once
 const TYPING_DELAY = 400
-
-const EMPTY: Values = { search: "", categoryId: null, minRent: "", maxRent: "", sort: DEFAULT_SORT }
 
 const toValues = (filters: PropertyFilters): Values => ({
   search: filters.search ?? "",
@@ -153,19 +157,19 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
       noValidate
       aria-busy={pending}
       aria-label="Filter properties"
-      className="bg-card grid items-start gap-4 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-6"
+      className={GRID_CLASS}
     >
       <Field className="sm:col-span-2">
         <FieldLabel htmlFor="search">Search</FieldLabel>
-        <Input
+        <SearchInput
           id="search"
           name="search"
-          type="search"
           placeholder="Name, location or description"
           maxLength={100}
           {...NO_AUTOFILL}
           value={values.search}
           onChange={(event) => update({ search: event.target.value }, TYPING_DELAY)}
+          onClear={() => update({ search: "" })}
         />
       </Field>
 
@@ -177,7 +181,7 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
           value={values.categoryId}
           onValueChange={(categoryId) => update({ categoryId })}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="bg-card w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -193,6 +197,7 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
       <Field data-invalid={rangeError}>
         <FieldLabel htmlFor="minRent">Min rent (BDT)</FieldLabel>
         <Input
+          className="bg-card"
           id="minRent"
           name="minRent"
           inputMode="numeric"
@@ -208,6 +213,7 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
       <Field data-invalid={rangeError}>
         <FieldLabel htmlFor="maxRent">Max rent (BDT)</FieldLabel>
         <Input
+          className="bg-card"
           id="maxRent"
           name="maxRent"
           inputMode="numeric"
@@ -228,7 +234,7 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
           value={values.sort}
           onValueChange={(sort) => update({ sort: sort ?? DEFAULT_SORT })}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="bg-card w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -247,12 +253,6 @@ export function PropertyFiltersForm({ categories, filters }: PropertyFiltersForm
           Min rent can't be greater than the max rent
         </FieldError>
       )}
-
-      <div className="flex justify-center sm:col-span-2 lg:col-span-6">
-        <Button type="button" size="sm" className="text-sm" onClick={() => update(EMPTY)}>
-          Clear filters
-        </Button>
-      </div>
     </form>
   )
 }
@@ -267,21 +267,15 @@ function FieldSkeleton({ className }: { className?: string }) {
   )
 }
 
-// The form while the categories load: the same box, grid, fields and button row
+// The form while the categories load: the same grid and fields
 export function PropertyFiltersFormSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="bg-card grid items-start gap-4 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-6"
-    >
+    <div aria-hidden="true" className={GRID_CLASS}>
       <FieldSkeleton className="sm:col-span-2" />
       <FieldSkeleton />
       <FieldSkeleton />
       <FieldSkeleton />
       <FieldSkeleton />
-      <div className="flex justify-center sm:col-span-2 lg:col-span-6">
-        <div className="skeleton h-7 w-24 rounded-lg" />
-      </div>
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { ApiError } from "@/components/shared/api-error"
 import { PageHeader } from "@/components/shared/page-header"
 import { Pagination, PaginationSkeleton } from "@/components/shared/pagination"
 import { PropertyGrid, PropertyGridSkeleton } from "@/components/shared/property-grid"
+import { FadeWhileLinkPending } from "@/components/shared/scroll-link"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import { getCategories } from "@/lib/categories"
@@ -25,6 +26,23 @@ import {
 
 export const metadata: Metadata = {
   title: "Properties",
+}
+
+/*
+Beside the count, or in the empty box when nothing matches, and only while a filter is set. The
+filter form resets its fields to the new URL; the scroll position stays.
+*/
+function ClearFilters() {
+  return (
+    <Link
+      href="/properties"
+      scroll={false}
+      className={buttonVariants({ variant: "outline", size: "sm", className: "text-sm" })}
+    >
+      Clear filters
+      <FadeWhileLinkPending id="results" />
+    </Link>
+  )
 }
 
 async function PropertyResults({ filters }: { filters: PropertyFilters }) {
@@ -63,14 +81,7 @@ async function PropertyResults({ filters }: { filters: PropertyFilters }) {
             Go to the first page
           </Link>
         ) : (
-          hasActiveFilters(filters) && (
-            <Link
-              href="/properties"
-              className={buttonVariants({ variant: "outline", size: "sm", className: "text-sm" })}
-            >
-              Clear filters
-            </Link>
-          )
+          hasActiveFilters(filters) && <ClearFilters />
         )}
       </div>
     )
@@ -81,9 +92,13 @@ async function PropertyResults({ filters }: { filters: PropertyFilters }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p role="status" className="text-muted-foreground text-sm">
-        Showing {first}–{last} of {total} {total === 1 ? "property" : "properties"}
-      </p>
+      {/* As tall as the button, so the cards stay put when it comes and goes */}
+      <div className="flex h-7 items-center justify-between gap-4">
+        <p role="status" className="text-muted-foreground text-sm">
+          Showing {first}–{last} of {total} {total === 1 ? "property" : "properties"}
+        </p>
+        {hasActiveFilters(filters) && <ClearFilters />}
+      </div>
       {/* A page change jumps here, to the first card, past the count above */}
       <div id="results" className="jump-target-6 flex flex-col gap-6">
         <PropertyGrid properties={properties} />
@@ -106,7 +121,9 @@ async function PropertyResults({ filters }: { filters: PropertyFilters }) {
 function PropertyResultsSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
-      <SkeletonText className="w-52 text-sm" />
+      <div className="flex h-7 items-center">
+        <SkeletonText className="w-52 text-sm" />
+      </div>
       <PropertyGridSkeleton count={PAGE_SIZE} />
       <PaginationSkeleton />
     </div>

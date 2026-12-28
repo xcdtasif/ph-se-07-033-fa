@@ -27,7 +27,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   )
 }
 
-// No chevron: the app's dropdown triggers go without one
+// The arrow tells it apart from a text field
 function SelectTrigger({
   className,
   size = "default",
@@ -47,6 +47,9 @@ function SelectTrigger({
       {...props}
     >
       {children}
+      <SelectPrimitive.Icon
+        render={<ChevronDownIcon className="text-muted-foreground size-4" aria-hidden="true" />}
+      />
     </SelectPrimitive.Trigger>
   )
 }
