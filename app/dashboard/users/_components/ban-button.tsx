@@ -26,7 +26,8 @@ type BanButtonProps = {
 }
 
 /*
-A table row's icon button, named by its `aria-label` and `title`. Unbanning happens at once.
+A table row's icon button with no frame, named by its `aria-label` and `title`; -ml-1 lines the icon
+up with the column's heading. Unbanning happens at once.
 Banning asks first, since it logs the user out at once and, for a landlord, hides their
 properties from tenants.
 */
@@ -42,13 +43,14 @@ export function BanButton({ userId, role, isBanned }: BanButtonProps) {
       <form action={formAction}>
         <Button
           type="submit"
-          variant="outline"
+          variant="ghost"
           size="icon-xs"
           aria-label="Unban"
           title="Unban"
+          className="-ml-1"
           disabled={pending}
         >
-          <ShieldCheck aria-hidden="true" />
+          <ShieldCheck className="size-4" aria-hidden="true" />
         </Button>
       </form>
     )
@@ -59,15 +61,15 @@ export function BanButton({ userId, role, isBanned }: BanButtonProps) {
       <DialogTrigger
         render={
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon-xs"
             aria-label="Ban"
             title="Ban"
-            className="text-destructive hover:text-destructive"
+            className="text-destructive hover:text-destructive -ml-1"
           />
         }
       >
-        <ShieldBan aria-hidden="true" />
+        <ShieldBan className="size-4" aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

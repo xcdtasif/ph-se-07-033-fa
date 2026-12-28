@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/dialog"
 import { useFormAction } from "@/hooks/use-form-action"
 import type { FormState } from "@/lib/form"
+import { cn } from "@/lib/utils"
+
+const TEXT_PROPS = { variant: "outline", size: "sm", className: "text-sm" } as const
 
 type HideButtonProps = {
   isHidden: boolean
@@ -25,7 +28,7 @@ type HideButtonProps = {
   noun: string
   // What hiding does, under the dialog's title
   description: string
-  // An icon button for a table row, named by its `aria-label` and `title`
+  // An icon button with no frame for a table row, named by its `aria-label` and `title`
   icon?: boolean
 }
 
@@ -40,22 +43,20 @@ export function HideButton({ isHidden, action, noun, description, icon = false }
     () => setOpen(false),
   )
 
-  const iconProps = (label: string) => ({
+  // -ml-1 lines the icon up with the column's heading
+  const iconProps = (label: string, className?: string) => ({
+    variant: "ghost" as const,
     size: "icon-xs" as const,
     "aria-label": label,
     title: label,
+    className: cn("-ml-1", className),
   })
 
   if (isHidden) {
     return (
       <form action={formAction}>
-        <Button
-          type="submit"
-          variant="outline"
-          {...(icon ? iconProps("Unhide") : { size: "sm" as const, className: "text-sm" })}
-          disabled={pending}
-        >
-          {icon ? <Eye aria-hidden="true" /> : pending ? "Saving…" : "Unhide"}
+        <Button type="submit" {...(icon ? iconProps("Unhide") : TEXT_PROPS)} disabled={pending}>
+          {icon ? <Eye className="size-4" aria-hidden="true" /> : pending ? "Saving…" : "Unhide"}
         </Button>
       </form>
     )
@@ -66,14 +67,11 @@ export function HideButton({ isHidden, action, noun, description, icon = false }
       <DialogTrigger
         render={
           <Button
-            variant="outline"
-            {...(icon
-              ? { ...iconProps("Hide"), className: "text-destructive hover:text-destructive" }
-              : { size: "sm" as const, className: "text-sm" })}
+            {...(icon ? iconProps("Hide", "text-destructive hover:text-destructive") : TEXT_PROPS)}
           />
         }
       >
-        {icon ? <EyeOff aria-hidden="true" /> : "Hide"}
+        {icon ? <EyeOff className="size-4" aria-hidden="true" /> : "Hide"}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

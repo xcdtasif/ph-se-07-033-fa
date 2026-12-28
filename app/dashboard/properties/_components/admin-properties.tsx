@@ -104,7 +104,7 @@ export function AdminPropertiesSkeleton() {
               <div className="skeleton h-5 w-14 rounded-4xl" />
             </TableCell>
             <TableCell>
-              <div className="skeleton size-6 rounded-md" />
+              <div className="skeleton my-1 size-4 rounded" />
             </TableCell>
           </TableRow>
         ))}

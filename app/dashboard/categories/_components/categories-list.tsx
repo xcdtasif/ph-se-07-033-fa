@@ -25,8 +25,11 @@ export function CategoriesListSkeleton() {
           {Array.from({ length: CATEGORIES_PAGE_SIZE }, (_, index) => (
             <li key={index} className="flex items-center gap-4 px-4 py-3">
               <SkeletonText className="w-32 flex-1 text-sm" />
-              <div className="skeleton h-7 w-18 rounded-lg" />
-              <div className="skeleton h-7 w-16 rounded-lg" />
+              {/* The two icons, in the buttons' places */}
+              <div className="flex h-7 items-center gap-5">
+                <div className="skeleton size-4 rounded" />
+                <div className="skeleton size-4 rounded" />
+              </div>
             </li>
           ))}
         </ul>
@@ -43,7 +46,7 @@ type CategoriesListProps = {
 
 /*
 Per-user, uncached: reads cookies, so it sits inside <Suspense>. A card of rows, A to Z, each
-with Rename and Delete, and the page links under it
+with Rename and Delete icon buttons, and the page links under it
 */
 export async function CategoriesList({ page, search }: CategoriesListProps) {
   const query = search ? `&search=${encodeURIComponent(search)}` : ""
@@ -91,7 +94,8 @@ export async function CategoriesList({ page, search }: CategoriesListProps) {
               <span className="min-w-0 flex-1 truncate text-sm font-medium" title={category.name}>
                 {category.name}
               </span>
-              <div className="flex shrink-0 gap-2">
+              {/* -mr-1.5 lines the last icon up with the row's padding */}
+              <div className="-mr-1.5 flex shrink-0 gap-2">
                 <RenameCategoryDialog category={category} />
                 <DeleteCategoryDialog category={category} />
               </div>

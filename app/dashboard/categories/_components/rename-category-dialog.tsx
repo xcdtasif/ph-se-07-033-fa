@@ -1,5 +1,6 @@
 "use client"
 
+import { Pencil } from "lucide-react"
 import { useState } from "react"
 
 import { submitWith } from "@/components/form/app-form"
@@ -18,7 +19,7 @@ import type { Category } from "@/lib/types"
 import { renameCategoryAction } from "../_actions/category-actions"
 import { CategoryNameField, useCategoryForm } from "./category-name-field"
 
-// A row's Rename: the name in a field, saved on submit
+// A row's Rename icon button: the name in a field, saved on submit
 export function RenameCategoryDialog({ category }: { category: Category }) {
   const [open, setOpen] = useState(false)
   const { form, server } = useCategoryForm(
@@ -29,8 +30,10 @@ export function RenameCategoryDialog({ category }: { category: Category }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" className="text-sm" />}>
-        Rename
+      <DialogTrigger
+        render={<Button variant="ghost" size="icon-sm" aria-label="Rename" title="Rename" />}
+      >
+        <Pencil aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form noValidate onSubmit={submitWith(form)} className="grid grid-cols-1 gap-4">

@@ -1,5 +1,6 @@
 "use client"
 
+import { Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -19,7 +20,7 @@ import type { Category } from "@/lib/types"
 import { deleteCategoryAction } from "../_actions/category-actions"
 
 /*
-A row's Delete, asked first. A category that still has properties is
+A row's Delete icon button, asked first. A category that still has properties is
 refused with a toast, and the dialog stays open
 */
 export function DeleteCategoryDialog({ category }: { category: Category }) {
@@ -31,8 +32,18 @@ export function DeleteCategoryDialog({ category }: { category: Category }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" className="text-sm" />}>
-        Delete
+      <DialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Delete"
+            title="Delete"
+            className="text-destructive hover:text-destructive"
+          />
+        }
+      >
+        <Trash2 aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
