@@ -20,14 +20,14 @@ backend's message and a Retry button, or Log in again when the session is gone.
 
 ## Public
 
-| Feature                   | Route                          | Component                           | Action | Endpoint                                  |
-| ------------------------- | ------------------------------ | ----------------------------------- | ------ | ----------------------------------------- |
-| Featured properties       | `/`                            | `app/page.tsx` via `getProperties`  | x      | `GET /api/properties?limit=…`             |
-| Property grid and filters | `/properties`                  | `app/properties/page.tsx`           | x      | `GET /api/properties?…`                   |
-| Category filter           | `/properties`                  | `app/properties/page.tsx`           | x      | `GET /api/categories`                     |
-| Property details          | `/properties/[id]`             | `app/properties/[id]/page.tsx`      | x      | `GET /api/properties/:id`                 |
-| Property reviews          | `/properties/[id]`             | `property-reviews.tsx`              | x      | `GET /api/properties/:propertyId/reviews` |
-| Navbar, Request to rent   | every page, `/properties/[id]` | `navbar.tsx`, `request-to-rent.tsx` | x      | `GET /api/users/me`                       |
+| Feature                        | Route                          | Component                                 | Action | Endpoint                                  |
+| ------------------------------ | ------------------------------ | ----------------------------------------- | ------ | ----------------------------------------- |
+| Hero photos and recently added | `/`                            | `app/page.tsx` via `getProperties`        | x      | `GET /api/properties?limit=…`             |
+| Property grid and filters      | `/properties`                  | `app/properties/page.tsx`                 | x      | `GET /api/properties?…`                   |
+| Category filter                | `/`, `/properties`             | `app/page.tsx`, `app/properties/page.tsx` | x      | `GET /api/categories`                     |
+| Property details               | `/properties/[id]`             | `app/properties/[id]/page.tsx`            | x      | `GET /api/properties/:id`                 |
+| Property reviews               | `/properties/[id]`             | `property-reviews.tsx`                    | x      | `GET /api/properties/:propertyId/reviews` |
+| Navbar, Request to rent        | every page, `/properties/[id]` | `navbar.tsx`, `request-to-rent.tsx`       | x      | `GET /api/users/me`                       |
 
 `getProperties`, `getProperty` and `getPropertyReviews` live in `lib/properties.ts`,
 `getCategories` in `lib/categories.ts`.

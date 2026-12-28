@@ -15,7 +15,7 @@ platform.
 
 | Role     | Can do                                                                                                                                                             |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Public   | Browse featured properties, search and filter the property grid, open a property's photo gallery and reviews                                                       |
+| Public   | Browse recently added properties, search and filter the property grid, open a property's photo gallery and reviews                                                 |
 | Tenant   | Request a property or cancel a request, pay the deposit on Stripe Checkout, see payments, review a completed rental                                                |
 | Landlord | See figures for properties, earnings, reviews and requests, add, edit and delete properties with photos, toggle availability, approve, reject or complete requests |
 | Admin    | See platform figures, ban or unban users, manage categories, hide properties and reviews, view all requests                                                        |
