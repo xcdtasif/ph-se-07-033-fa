@@ -35,7 +35,7 @@ const useReducedMotion = () =>
     () => false,
   )
 
-export type HeroProperty = Pick<Property, "id" | "name" | "location" | "rent"> & { image?: string }
+type HeroProperty = Pick<Property, "id" | "name" | "location" | "rent"> & { image?: string }
 
 /*
 The properties one at a time, each fading in over the last: a photo linking to the property's page,
