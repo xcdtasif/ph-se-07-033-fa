@@ -12,14 +12,15 @@ import { cn } from "@/lib/utils"
 const OVERVIEW: DashboardSection = { href: "/dashboard", label: "Overview" }
 
 /*
-The page on show is in full colour with a bar under it, sitting on the row's line. The first tab
-(Overview) has no left padding, so its text lines up with the heading and the content
+Semibold like the navbar links. The page on show is in full colour with a bar under it, sitting on
+the row's line. The first tab (Overview) has no left padding, so its text lines up with the heading
+and the content
 */
 const tabClass = (active: boolean) =>
   cn(
-    "focus-visible:ring-ring/50 relative flex h-10 shrink-0 items-center rounded-md px-3 text-sm whitespace-nowrap transition-colors outline-none first:pl-0 first:after:left-0 focus-visible:ring-3 focus-visible:ring-inset",
+    "focus-visible:ring-ring/50 relative flex h-10 shrink-0 items-center rounded-md px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none first:pl-0 first:after:left-0 focus-visible:ring-3 focus-visible:ring-inset",
     active
-      ? "text-foreground after:bg-foreground font-medium after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full"
+      ? "text-foreground after:bg-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full"
       : "text-muted-foreground hover:text-foreground",
   )
 

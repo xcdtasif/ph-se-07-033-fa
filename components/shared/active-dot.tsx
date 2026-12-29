@@ -1,4 +1,4 @@
-// The dot under the current item in a row
+// The dot under the current pill or photo in a row; plain text links change colour instead
 export function ActiveDot() {
   return (
     <span

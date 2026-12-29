@@ -16,7 +16,7 @@ import { LogoutDialog } from "./logout-button"
 // Large links
 const menuLinkClass = buttonVariants({
   variant: "ghost",
-  className: "h-auto px-3 py-1.5 text-lg font-normal",
+  className: "h-auto px-3 py-1.5 text-lg font-semibold",
 })
 
 // The navbar's menu button; the sheet's close button sits over it at the same size
@@ -54,9 +54,9 @@ export function MenuButton({ disabled }: { disabled?: boolean }) {
 /*
 The navbar links and account buttons below desktop width, in a sheet from the right: 80% of
 the screen, up to 20rem, with the rest blurred like behind a dialog. The links sit in the
-middle, the current one semibold; the account buttons sit at the bottom under a dashed line, all
-the same width. Log out closes the sheet, then asks in a dialog outside it, so the dialog isn't
-drawn over the menu.
+middle, the current one in the text colour and the other grey; the account buttons sit at the
+bottom under a dashed line, all the same width. Log out closes the sheet, then asks in a dialog
+outside it, so the dialog isn't drawn over the menu.
 */
 export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
   const pathname = usePathname()
@@ -75,7 +75,7 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
         href={href}
         onClick={close}
         aria-current={current ? "page" : undefined}
-        className={cn(menuLinkClass, current && "font-semibold")}
+        className={cn(menuLinkClass, !current && "text-muted-foreground")}
       >
         {children}
       </Link>
