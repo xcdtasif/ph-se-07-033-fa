@@ -74,7 +74,9 @@ const isOtherRolesDashboard = (pathname: string, role: UserRole) =>
 // The role in an unexpired access token, or null
 const roleFromToken = (token: string): UserRole | null => {
   try {
-    const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString())
+    const payload: unknown = JSON.parse(
+      Buffer.from(token.split(".")[1] ?? "", "base64url").toString(),
+    )
     const parsed = tokenPayloadSchema.safeParse(payload)
 
     return parsed.success && parsed.data.exp * 1000 > Date.now() + EXPIRY_MARGIN_MS

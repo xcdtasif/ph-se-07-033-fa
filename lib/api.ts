@@ -26,7 +26,8 @@ export type ApiFailure = {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
 
-export type ApiFetchOptions = Omit<RequestInit, "body"> & {
+export type ApiFetchOptions = Omit<RequestInit, "body" | "headers"> & {
+  headers?: Record<string, string>
   // Sent as JSON
   body?: unknown
 }

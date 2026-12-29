@@ -47,10 +47,10 @@ export const useShownErrors = (serverErrors?: string[]) => {
   const field = useFieldContext<unknown>()
   const submitted = useStore(field.form.store, (state) => state.submissionAttempts > 0)
   const { errors: own, isBlurred } = field.state.meta
-  const errors = [
-    ...(submitted || isBlurred ? own : []),
+  const errors: FieldErrors = [
+    ...(submitted || isBlurred ? (own as FieldErrors) : []),
     ...(serverErrors ?? []).map((message) => ({ message })),
-  ] as FieldErrors
+  ]
 
   return errors.length > 0 ? errors : undefined
 }
