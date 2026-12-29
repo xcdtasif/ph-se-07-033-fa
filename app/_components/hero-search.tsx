@@ -87,7 +87,7 @@ export function HeroSearch({ categories }: { categories: Category[] }) {
         />
       </Field>
 
-      <Button type="submit" size="lg" disabled={pending} className="sm:col-span-2">
+      <Button type="submit" size="lg" disabled={pending} className="mt-2 sm:col-span-2">
         <Search aria-hidden="true" />
         Search properties
       </Button>
@@ -111,7 +111,7 @@ export function HeroSearchSkeleton() {
       <FieldSkeleton className="sm:col-span-2" />
       <FieldSkeleton />
       <FieldSkeleton />
-      <div className="skeleton h-9 rounded-lg sm:col-span-2" />
+      <div className="skeleton mt-2 h-9 rounded-lg sm:col-span-2" />
     </div>
   )
 }
