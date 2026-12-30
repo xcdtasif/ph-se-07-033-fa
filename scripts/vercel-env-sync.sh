@@ -35,7 +35,10 @@ while IFS= read -r line || [ -n "$line" ]; do
   name=${line%%=*}
   value=${line#*=}
   [ -z "$value" ] && continue
-  printf '%s' "$value" | vercel env add "$name" --environment production,preview --sensitive --yes
+  # Vercel refuses to hide a NEXT_PUBLIC_ value, since the browser gets it anyway
+  type=secret
+  [[ $name == NEXT_PUBLIC_* ]] && type=config
+  printf '%s' "$value" | vercel env add "$name" --environment production,preview --type "$type" --yes
 done <"$env_file"
 
 vercel env ls </dev/null
