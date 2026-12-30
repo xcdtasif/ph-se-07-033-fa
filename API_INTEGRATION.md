@@ -6,17 +6,18 @@ component calls which endpoint. The backend's endpoints are documented in its
 
 ## How Requests Are Made
 
-| Piece                 | What it does                                                                                                                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/api.ts`          | `apiFetch` calls `API_URL` and returns `{ success, statusCode, message, data, meta }`. A network failure becomes a result with status `0` instead of a thrown error, so every caller handles it |
-| `lib/auth-fetch.ts`   | `authFetch` forwards the `accessToken` cookie to the backend. Without one it answers `401` itself                                                                                               |
-| `lib/auth-cookies.ts` | Copies the tokens from the backend's `Set-Cookie` onto this site, as `httpOnly` cookies                                                                                                         |
-| `proxy.ts`            | Protects `/dashboard`, `/payments` and `/profile`: checks the session with `GET /api/users/me`, refreshes it with `POST /api/auth/refresh`, and picks the role's dashboard page                 |
-| Server Components     | Read data on the server with `apiFetch` (public, cached) or `authFetch` (per user, inside `<Suspense>`)                                                                                         |
-| Server Actions        | Every write. Forms show field errors inline and the backend's message as a toast                                                                                                                |
+| Piece                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/api.ts`          | `apiFetch` calls `API_URL` and returns `{ success, statusCode, message, data, meta }`. A network failure becomes a result with status `0` instead of a thrown error, so every caller handles it                                                                                                                                                                                                                                 |
+| `lib/auth-fetch.ts`   | `authFetch` forwards the `accessToken` cookie to the backend. Without one it answers `401` itself                                                                                                                                                                                                                                                                                                                               |
+| `lib/auth-cookies.ts` | Copies the tokens from the backend's `Set-Cookie` onto this site, as `httpOnly` cookies                                                                                                                                                                                                                                                                                                                                         |
+| `proxy.ts`            | Runs before every page. Sends logged-out visitors from `/dashboard`, `/payments` and `/profile` to the login page, using the role and expiry in the access token (the backend verifies it on every call), and picks the role's dashboard page. Refreshes an expired token with `POST /api/auth/refresh`. On `/login` and `/signup` it confirms the token with `GET /api/users/me`, so a deleted or banned user isn't locked out |
+| Server Components     | Read data on the server with `apiFetch` (public, cached) or `authFetch` (per user, inside `<Suspense>`)                                                                                                                                                                                                                                                                                                                         |
+| Server Actions        | Every write. Forms show field errors inline and the backend's message as a toast                                                                                                                                                                                                                                                                                                                                                |
 
 A failed read shows `ApiError` (`components/shared/api-error.tsx`) in place of the list: the
-backend's message and a Retry button, or Log in again when the session is gone.
+backend's message and a Try again button, Log in again when the session is gone (`401`), or Log out
+when the account isn't allowed (`403`, e.g. banned).
 
 ## Public
 
@@ -34,18 +35,21 @@ backend's message and a Retry button, or Log in again when the session is gone.
 
 ## Auth and Profile
 
-| Feature         | Route                                           | Component                            | Action                | Endpoint                 |
-| --------------- | ----------------------------------------------- | ------------------------------------ | --------------------- | ------------------------ |
-| Sign up         | `/signup`                                       | `signup-form.tsx`                    | `signupAction`        | `POST /api/auth/signup`  |
-| Log in          | `/login`                                        | `login-form.tsx`                     | `loginAction`         | `POST /api/auth/login`   |
-| Demo log in     | `/login`                                        | `demo-login.tsx`                     | `demoLoginAction`     | `POST /api/auth/login`   |
-| Log out         | every page (navbar)                             | `logout-button.tsx`, `api-error.tsx` | `logoutAction`        | x                        |
-| Session refresh | `/dashboard`, `/payments`, `/profile` and below | `proxy.ts`                           | x                     | `POST /api/auth/refresh` |
-| Profile         | `/profile`                                      | `app/profile/page.tsx`               | x                     | `GET /api/users/me`      |
-| Edit profile    | `/profile`                                      | `profile-form.tsx`                   | `updateProfileAction` | `PATCH /api/users/me`    |
+| Feature           | Route                          | Component                            | Action                | Endpoint                 |
+| ----------------- | ------------------------------ | ------------------------------------ | --------------------- | ------------------------ |
+| Sign up           | `/signup`                      | `signup-form.tsx`                    | `signupAction`        | `POST /api/auth/signup`  |
+| Log in            | `/login`                       | `login-form.tsx`                     | `loginAction`         | `POST /api/auth/login`   |
+| Demo log in       | `/login`                       | `demo-login.tsx`                     | `demoLoginAction`     | `POST /api/auth/login`   |
+| Log out           | every page (navbar)            | `logout-button.tsx`, `api-error.tsx` | `logoutAction`        | x                        |
+| Log in again      | any page whose read gets `401` | `api-error.tsx`                      | `loginAgainAction`    | x                        |
+| Session refresh   | every page                     | `proxy.ts`                           | x                     | `POST /api/auth/refresh` |
+| Session check     | `/login`, `/signup`            | `proxy.ts`                           | x                     | `GET /api/users/me`      |
+| Dashboard heading | `/dashboard` and below         | `app/dashboard/layout.tsx`           | x                     | `GET /api/users/me`      |
+| Profile           | `/profile`                     | `app/profile/page.tsx`               | x                     | `GET /api/users/me`      |
+| Edit profile      | `/profile`                     | `profile-form.tsx`                   | `updateProfileAction` | `PATCH /api/users/me`    |
 
-Log out deletes the token cookies on this site and calls no endpoint: the backend keeps no
-session, so there is nothing to end there.
+Log out and Log in again delete the token cookies on this site and call no endpoint: the backend
+keeps no session, so there is nothing to end there.
 
 ## Tenant
 

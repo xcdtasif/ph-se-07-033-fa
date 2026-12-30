@@ -27,9 +27,9 @@ an error page, and there's a light and dark theme.
 ### How It Works
 
 - **Auth:** the login and signup actions call the backend and store its tokens as `httpOnly`
-  cookies on this site. `proxy.ts` checks the session on protected routes (`/dashboard`,
-  `/payments`, `/profile`), refreshes an expired one and sends a role away from pages it can't
-  open.
+  cookies on this site. `proxy.ts` refreshes an expired session on every page, sends logged-out
+  visitors from protected routes (`/dashboard`, `/payments`, `/profile`) to log in, and keeps each
+  role out of pages it can't open.
 - **Role pages:** dashboard URLs carry no role. `proxy.ts` rewrites a shared URL such as
   `/dashboard/requests` to the role's own page (`/dashboard/requests/tenant`), so each role sees
   its own UI at the same address.
