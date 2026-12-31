@@ -4,12 +4,10 @@ Web app for a rental property marketplace. Tenants browse properties, request on
 deposit through Stripe, landlords list properties and handle requests, and admins moderate the
 platform.
 
-| Link         | URL                                                          |
-| ------------ | ------------------------------------------------------------ |
-| Live site    | <https://ph-se-07-033-fa.vercel.app>                         |
-| Live API     | <https://ph-se-07-033-ba.vercel.app>                         |
-| API docs     | <https://documenter.getpostman.com/view/55697110/2sBYHaQHjE> |
-| Backend repo | <https://github.com/xcdtasif/ph-se-07-033-ba>                |
+| Link         | URL                                           |
+| ------------ | --------------------------------------------- |
+| Live site    | <https://ph-se-07-033-fa.vercel.app>          |
+| Backend repo | <https://github.com/xcdtasif/ph-se-07-033-ba> |
 
 ## Overview
 
