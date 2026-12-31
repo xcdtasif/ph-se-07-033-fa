@@ -86,16 +86,10 @@ Open <http://localhost:3000>.
 
 ### Sample Data
 
-The live API has the backend's sample data. Every sample user's password is `1a2s3d4f`.
+The live API has the backend's sample data. The login page's demo buttons log in as a tenant, a
+landlord or the admin in one click.
 
-| Role     | Email                    |
-| -------- | ------------------------ |
-| Tenant   | `tenant01@example.com`   |
-| Landlord | `landlord01@example.com` |
-
-The login page's demo buttons log in as either of them, or as the admin, in one click.
-
-`tenant01` has `APPROVED` requests, so the payment flow can be tried right away with Stripe's test
+The demo tenant has `APPROVED` requests, so the payment flow can be tried right away with Stripe's test
 card `4242 4242 4242 4242`, any future expiry date and any CVC.
 
 ### Scripts
