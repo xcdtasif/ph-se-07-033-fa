@@ -4,12 +4,12 @@ Web app for a rental property marketplace. Tenants browse properties, request on
 deposit through Stripe, landlords list properties and handle requests, and admins moderate the
 platform.
 
-| Link          | URL                                                            |
-| ------------- | -------------------------------------------------------------- |
-| Live site     | <https://ph-se-07-033-fa.vercel.app>                           |
-| Live API      | <https://ph-se-07-033-ba.vercel.app>                           |
-| Frontend repo | [ph-se-07-033-fa](https://github.com/xcdtasif/ph-se-07-033-fa) |
-| Backend repo  | [ph-se-07-033-ba](https://github.com/xcdtasif/ph-se-07-033-ba) |
+| Link         | URL                                                            |
+| ------------ | -------------------------------------------------------------- |
+| Live site    | <https://ph-se-07-033-fa.vercel.app>                           |
+| Live API     | <https://ph-se-07-033-ba.vercel.app>                           |
+| API docs     | <https://documenter.getpostman.com/view/55697110/2sBYHaQHjE>   |
+| Backend repo | [ph-se-07-033-ba](https://github.com/xcdtasif/ph-se-07-033-ba) |
 
 ## Overview
 
@@ -60,7 +60,8 @@ an error page, and there's a light and dark theme.
 ### Prerequisites
 
 - Node 24 and [pnpm](https://pnpm.io)
-- The [backend](https://github.com/xcdtasif/ph-se-07-033-ba) running locally, or the live API
+- The [backend](https://github.com/xcdtasif/ph-se-07-033-ba) running locally, or the
+  [live API](https://ph-se-07-033-ba.vercel.app)
 
 ### Setup
 
